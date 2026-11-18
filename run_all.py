@@ -69,6 +69,10 @@ STEPS = [
      "Spain sample-selection figures (from shipped estimates)",
      "output/sample_selection/type_grid_2x2.png",
      False),
+    ("code/python/plot_atypical.py",
+     "Atypical-employment incidence (Figure 1) -> output/figures/",
+     "output/figures/atypical_incidence_by_year.png",
+     False),
 ]
 
 

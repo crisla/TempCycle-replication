@@ -106,7 +106,7 @@ that correspond to those in `data/intermediate/germany/`.
 `rawfiles/` resolve to your MCVL directory (see
 [`data/raw/README.md`](data/raw/README.md)), then run `master.do`. It calls
 `main_retro.do` (→ `format_all.do`), `baseline_SE.do`, `Main_harmonized.do` and
-`Descriptive_stats_main.do`.
+`Descriptive_stats_main.do` and `incidence_atypical.do`.
 
 Once either stage has run, return to the repository root and run
 `python run_all.py`.
@@ -122,7 +122,7 @@ Once either stage has run, return to the repository root and run
 | `code/python/sample_selection_tables.py` | `output/tables/sample_selection_tables.tex` | Sample-selection moments and type-composition tables |
 | `code/python/results_interpretation_figures.py` | `output/figures/exp_dur_base_a.png`, `exp_dur_T_a.png`, `het_DD_base_a.png` | Weibull-mixture expected-remaining-duration figures (analytic; built from the shipped logs) |
 | `code/python/sample_selection_figures.py` | `output/sample_selection/type_composition_paper_discrete.png`, `type_composition_paper_simple.png`, `type_grid_2x2.png` | Spain type-composition figures, redrawn from `selection_spain.json` (the Germany counterpart is written by `sample_selection_germany.py`) |
-| `code/python/plot_atypical.py` | `atypical_incidence_by_year.png` | Figure 1. **Not called by `run_all.py`**: it reads logs not shipped here and uses paths from an older layout |
+| `code/python/plot_atypical.py` | `output/figures/atypical_incidence_by_year.png`, `data/aggregate/atypical_incidence.csv` | Figure 1, incidence of atypical employment by year, parsed from the two shipped `list year atypical N` logs (Spain: `incidence_atypical_by_year.log`; Germany: `05_descriptives.log`) |
 
 The notebooks in `notebooks/` are the working copies; the scripts in
 `code/python/` are exports of them for headless running. The simulation cells

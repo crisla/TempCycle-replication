@@ -95,11 +95,13 @@ di as txt "Stage 2 done: see results/v21/."
 * 3. Descriptive statistics  ->  descriptive_stats/desstats_*2011.log
 * ---------------------------------------------------------------------------
 * Descriptive_stats_main.do produces the three logs used by the main paper
-* descriptive tables. For the extended/appendix descriptives, additionally run
-* Descriptive_stats_other.do (uncomment below).
+* descriptive tables. incidence_atypical.do adds the by-year incidence log that
+* Figure 1 is drawn from. For the full original set of descriptives, see
+* Descriptive_stats_long.do (kept for reference, not part of this package).
 
 capture mkdir "descriptive_stats"
 run "Descriptive_stats_main.do"
+run "incidence_atypical.do"
 di as txt "Stage 3 done: see descriptive_stats/."
 
 

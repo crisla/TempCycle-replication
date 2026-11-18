@@ -4,18 +4,21 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 
-# Resolve paths relative to this script so it runs from any working directory.
-ROOT = os.path.dirname(os.path.abspath(__file__))
-BASE = os.path.join(ROOT, "agg_data")
+# Resolve paths relative to the repository root so it runs from any working
+# directory. This file lives in code/python/, so the root is two levels up.
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+INTERMEDIATE = os.path.join(ROOT, "data", "intermediate")
 
-# Stata `list year atypical N` log files, one per country.
+# Stata `list year atypical N` log files, one per country. Both ship with this
+# package; they are rewritten by code/spain/incidence_atypical.do and
+# code/germany/05_descriptives.do when the Stata stage runs on the microdata.
 SOURCES = {
-    "Spain": os.path.join(ROOT, "spain", "descriptive_stats", "incidence_atypical_by_year.log"),
-    "Germany": os.path.join(ROOT, "germany", "results", "05_descriptives.log"),
+    "Spain": os.path.join(INTERMEDIATE, "spain", "descriptive_stats", "incidence_atypical_by_year.log"),
+    "Germany": os.path.join(INTERMEDIATE, "germany", "05_descriptives.log"),
 }
 
-CSV_PATH = os.path.join(BASE, "atypical_incidence.csv")
-PNG_PATH = os.path.join(BASE, "atypical_incidence_by_year.png")
+CSV_PATH = os.path.join(ROOT, "data", "aggregate", "atypical_incidence.csv")
+PNG_PATH = os.path.join(ROOT, "output", "figures", "atypical_incidence_by_year.png")
 
 # Matches table rows like:  1. | 2011   .3257515   5513430 |
 ROW_RE = re.compile(r"\|\s*(\d{4})\s+([\d.]+)\s+(\d+)\s*\|")
