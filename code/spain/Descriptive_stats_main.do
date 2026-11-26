@@ -23,7 +23,13 @@
 global end_year = 2021
 
 clear
-use "baseline_SE_21.dta"
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*use "baseline_SE_21.dta"
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+use "${sample_dir}/baseline_SE_21.dta"
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 sort id jobcount dtin
 

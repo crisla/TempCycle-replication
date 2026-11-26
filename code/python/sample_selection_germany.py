@@ -809,7 +809,14 @@ fig.suptitle(
     'Type composition: population vs one-cycle sample vs two-cycle (estimation) sample',
     fontsize=11)
 fig.tight_layout()
-fig.savefig('./output/sample_selection/type_composition_paper_discrete_germany.png', bbox_inches='tight', dpi=150)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# Old location. To restore, un-comment this line and delete the ADDED block below.
+# fig.savefig('./output/sample_selection/type_composition_paper_discrete_germany.png', bbox_inches='tight', dpi=150)
+# <<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Figure 7 -- Germany Type composition
+fig.savefig('./output/figures/figure_07.png', bbox_inches='tight', dpi=150)
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 plt.show()
 
 
@@ -1080,9 +1087,20 @@ _bins_out = [{"horizon": int(round(HORIZONS[_i] / 12)), "year": int(_yr),
               "N": int(round(float(data_N[_i])))}
              for _i, _yr in enumerate(YEARS)]
 
-os.makedirs("sample_selection", exist_ok=True)
-with open("output/sample_selection/selection_{}.json".format(_COUNTRY.lower()), "w") as _f:
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [JSON-TO-DATA COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# os.makedirs("sample_selection", exist_ok=True)
+# with open("output/sample_selection/selection_{}.json".format(_COUNTRY.lower()), "w") as _f:
+#     _json.dump({"country": _COUNTRY, "end_year": int(END_YEAR),
+#                 "params": _params, "bin_shares": _bins_out,
+#                 "windows": _windows_out, "dd": _dd_out}, _f, indent=2)
+# print("Wrote output/sample_selection/selection_{}.json".format(_COUNTRY.lower()))
+# <<<<<<<<<<<<<<<<<<<<<<<<< [JSON-TO-DATA COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [JSON-TO-DATA ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# The GMM estimates now live in data/intermediate/ (output/sample_selection/ is
+# deleted at the end of run_all.py).
+with open("data/intermediate/selection_{}.json".format(_COUNTRY.lower()), "w") as _f:
     _json.dump({"country": _COUNTRY, "end_year": int(END_YEAR),
                 "params": _params, "bin_shares": _bins_out,
                 "windows": _windows_out, "dd": _dd_out}, _f, indent=2)
-print("Wrote output/sample_selection/selection_{}.json".format(_COUNTRY.lower()))
+print("Wrote data/intermediate/selection_{}.json".format(_COUNTRY.lower()))
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [JSON-TO-DATA ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<

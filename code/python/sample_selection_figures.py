@@ -5,7 +5,7 @@
 `sample_selection_spain.py` needs the individual-level MCVL duration
 extracts, so under `run_all.py` without microdata it is skipped. Everything
 these figures plot is, however, already stored in
-`output/sample_selection/selection_spain.json` (fitted type shares and the
+`data/intermediate/selection_spain.json` [JSON-TO-DATA: was output/sample_selection/] (fitted type shares and the
 implied population / one-spell / two-spell type compositions by window), so
 the figures are redrawn from that file with no data access.
 
@@ -25,8 +25,17 @@ matplotlib.use("Agg")  # headless backend
 import matplotlib.pyplot as plt
 import numpy as np
 
-JSON_PATH = "./output/sample_selection/selection_spain.json"
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [JSON-TO-DATA COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# JSON_PATH = "./output/sample_selection/selection_spain.json"
+# <<<<<<<<<<<<<<<<<<<<<<<<< [JSON-TO-DATA COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [JSON-TO-DATA ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+JSON_PATH = "./data/intermediate/selection_spain.json"
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [JSON-TO-DATA ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 OUT_DIR = "./output/sample_selection/"
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# Paper figures are written to output/figures/ (Figure 6 below).
+FIG_DIR = "./output/figures/"
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 TYPE_LABELS = ["HH", "HL", "LH", "LL"]
 TYPE_NAMES = ["Fast cycler", "Stable worker", "Unstable worker", "Slow cycler"]
@@ -86,7 +95,14 @@ def figure_simple(windows, end_year):
     fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=10,
                frameon=False, bbox_to_anchor=(0.5, -0.06))
     fig.tight_layout()
-    fig.savefig(OUT_DIR + "type_composition_paper_simple.png", bbox_inches="tight", dpi=300)
+    # >>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>
+    # Old location. To restore, un-comment this line and delete the ADDED block below.
+    # fig.savefig(OUT_DIR + "type_composition_paper_simple.png", bbox_inches="tight", dpi=300)
+    # <<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    # PAPER: Figure 6 -- Spain Type composition
+    fig.savefig(FIG_DIR + "figure_06.png", bbox_inches="tight", dpi=300)
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<
     plt.close(fig)
 
 
@@ -123,6 +139,9 @@ def main():
     figure_simple(est["windows"], est["end_year"])
     figure_grid()
     print("Saved Spain sample-selection figures to", OUT_DIR)
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    print("Saved Figure 6 (figure_06.png) to", FIG_DIR)
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<
 
 
 if __name__ == "__main__":

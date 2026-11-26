@@ -28,7 +28,13 @@ foreach yi in 2011 2005 1999  1992{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "prep_file_T.do"
 	di "Done with prep for year "`"$current_year"'
 	
@@ -42,7 +48,13 @@ foreach yi in 2011 2005 1999  1992{
 	log close
 	
 	* Export Results for plot
-	export delimited id n_TC days year_in sex_d age educ2 share_u share_t state_next cause_next type_next days_next using "./rawfiles/duration/dur_`yi'_T_v21.csv", replace
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	export delimited id n_TC days year_in sex_d age educ2 share_u share_t state_next cause_next type_next days_next using "./rawfiles/duration/dur_`yi'_T_v21.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${dur_dir} = data/raw/spain/duration, set and created in master.do.
+	export delimited id n_TC days year_in sex_d age educ2 share_u share_t state_next cause_next type_next days_next using "${dur_dir}/dur_`yi'_T_v21.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	
 }
 
@@ -55,7 +67,13 @@ foreach yi in 2011 2005 1996 1999 1992{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "prep_file_T.do"
 	di "Done with prep for year ${current_year}, no outliers"
 	
@@ -80,7 +98,13 @@ foreach yi in 2011 2005 1996 1999 1992{
 	global current_year = `yi'
 	local sex_dummy = 1
 	foreach sex in fem mal{
-		use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*		use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+		use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 		run "prep_file_T.do"	
 		di "Done with prep for `sex' , year "`"$current_year"'
 		
@@ -111,7 +135,13 @@ foreach yi in 2011 2005 1996 1999 1992{
 	local bottom_age = 25
 	foreach top_age in 40 55{
 		* Prepare file
-		use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*		use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+		use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 		run "prep_file_T.do"
 		di "Done with prep for `top_age' , year "`"$current_year"'
 		
@@ -139,7 +169,13 @@ foreach yi in 2011 2005 1996 1999 1992{
 	local bottom_age = 25
 	foreach top_age in 35 55{
 		* Prepare file
-		use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*		use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+		use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 		run "prep_file_T.do"
 		di "Done with prep for `top_age' , year "`"$current_year"'
 		
@@ -172,7 +208,13 @@ foreach yi in 2011 2005 1996 1999 1992{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "prep_file_T.do"
 	di "Done with prep for year "`"$current_year"'
 	
@@ -194,7 +236,13 @@ foreach yi in 2011 2005 1996 1999 1992 {
 	local ed_dummy = 4
 	foreach educ in college higher secondary primary{
 		* Prepare file
-		use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*		use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+		use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 		run "prep_file_T.do"
 		di "Done with prep for `educ' , year "`"$current_year"'
 		
@@ -223,7 +271,13 @@ foreach yi in 2011 2005 1996 1999 1992 {
 	global current_year = `yi'
 	
 	* Prepare file
-	use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "prep_file_T.do"
 	di "Done with prep for non-college , year "`"$current_year"'
 		
@@ -253,7 +307,13 @@ foreach yi in 2011 2005 1996 1999 1992{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "prep_file_BC_T.do"
 	di "Done with prep for BC, year "`"$current_year"'
 	local i = 1
@@ -285,7 +345,13 @@ foreach yi in 2011 2005 1999  1992{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	
 	* Generate previous quit variable
 	sort id dtin dtout
@@ -323,7 +389,13 @@ foreach yi in 2011 2005 1999  1992{
 global current_year = 2011
 	
 * Prepare file
-use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 run "prep_file_T_robust.do"
 	
 * Then run decomposition:
@@ -338,7 +410,13 @@ log close
 * With time controls (same restricted sample) 
 
 * Prepare file
-use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 run "prep_file_T_robust.do"
 	
 * Then run decomposition:
@@ -363,7 +441,13 @@ foreach yi in 2014 2016{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "prep_file_T.do"
 	di "Done with prep for year "`"$current_year"'
 	

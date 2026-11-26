@@ -222,4 +222,10 @@ replace normal_f = 0 if normal_f == .
 // drop year_d1 // 2005 base year
 
 * Save the file
-save "./rawfiles/MCVL_${year}_retro.dta", replace
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+* save "./rawfiles/MCVL_${year}_retro.dta", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${raw_dir} = data/raw/spain/rawfiles, set in master.do.
+save "${raw_dir}/MCVL_${year}_retro.dta", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<

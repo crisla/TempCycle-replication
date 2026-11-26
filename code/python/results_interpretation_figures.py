@@ -190,9 +190,20 @@ def main():
     print("Spain moments  (mu_y, lsig_y2, lsig_b2, lsig_e2):", np.round(spa_moms, 4))
     print("Germany moments:", np.round(ger_moms, 4))
 
-    plot_inverse_hazards(spa_moms, ger_moms, ylim_top=50, out_name="exp_dur_base_a.png")
-    plot_inverse_hazards(spa_moms_t, ger_moms_t, ylim_top=30, out_name="exp_dur_T_a.png")
-    plot_het_dd_bars(spa_moms, ger_moms, out_name="het_DD_base_a.png")
+    # >>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>
+    # Old file names. To restore, un-comment these lines and delete the ADDED block below.
+    # plot_inverse_hazards(spa_moms, ger_moms, ylim_top=50, out_name="exp_dur_base_a.png")
+    # plot_inverse_hazards(spa_moms_t, ger_moms_t, ylim_top=30, out_name="exp_dur_T_a.png")
+    # plot_het_dd_bars(spa_moms, ger_moms, out_name="het_DD_base_a.png")
+    # <<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    # PAPER: Figure 3 -- Expected months in an unstable spell
+    plot_inverse_hazards(spa_moms, ger_moms, ylim_top=50, out_name="figure_03.png")
+    # PAPER: Figure 4 -- Expected months in an unstable spell, Temp Only
+    plot_inverse_hazards(spa_moms_t, ger_moms_t, ylim_top=30, out_name="figure_04.png")
+    # PAPER: Figure A.1 -- Difference in expected months in an unstable spell
+    plot_het_dd_bars(spa_moms, ger_moms, out_name="figure_A01.png")
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<
 
 
 if __name__ == "__main__":
