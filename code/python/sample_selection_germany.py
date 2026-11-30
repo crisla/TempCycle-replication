@@ -799,7 +799,6 @@ for i, (Ti, year) in enumerate(zip(HORIZONS, YEARS)):
     ax.set_ylim(0, 1.05)
     ax.set_ylabel('Type share')
     ax.set_title(f'{Ti//12}-year horizon ({year}–{END_YEAR})', fontsize=10)
-    ax.legend(fontsize=7, loc='upper right', bbox_to_anchor=(1.35, 1.0))
 
 # Hide any leftover (unused) panels
 for _j in range(_n, len(axes)):
@@ -809,6 +808,10 @@ fig.suptitle(
     'Type composition: population vs one-cycle sample vs two-cycle (estimation) sample',
     fontsize=11)
 fig.tight_layout()
+# One shared legend under the panels instead of one per panel.
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, loc='lower center', ncol=4, fontsize=10,
+           frameon=False, bbox_to_anchor=(0.5, -0.06))
 fig.savefig('./output/sample_selection/type_composition_paper_discrete_germany.png', bbox_inches='tight', dpi=150)
 plt.show()
 
