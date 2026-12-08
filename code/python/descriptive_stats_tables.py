@@ -1005,7 +1005,13 @@ print(tex_main_out)
 #
 # - **Germany:** the first `tab max_TC_sample if samesame==1` block of
 #   `data/intermediate/germany/05_descriptives.log` (2011 window).
-# - **Spain:** `data/intermediate/spain/descriptive_stats/desstats_sple_keytab2011_long.log`.
+# - **Spain:** the N row of each group in
+#   `data/intermediate/spain/descriptive_stats/desstats_sple_id_basic2011.log`.
+#
+# Spain is read from the tabstat rather than from `desstats_sple_keytab2011_long.log`,
+# which is an older run: the keytab puts the 2+ bin at 69,406, while every other
+# Spanish table in the paper now uses 69,413. Percentages are computed from the
+# counts so both countries are derived the same way.
 
 _BIN_LABELS = {
     "0":   "No unstable spell",
@@ -1015,34 +1021,49 @@ _BIN_LABELS = {
     "2":   "2 or more completed spells",
 }
 
-def parse_bin_freq(log_path, after_marker=None):
-    """Parse the first Stata frequency block after after_marker into {bin: (freq, pct)}, total."""
+def parse_bin_counts_tab(log_path, after_marker):
+    """Counts per bin from the first `tab max_TC_sample` frequency block after after_marker."""
     with open(log_path, encoding="utf-8", errors="replace") as f:
         lines = f.read().split("\n")
-    start = 0
-    if after_marker is not None:
-        start = next(i for i, ln in enumerate(lines) if after_marker in ln)
-    bins, total, inside = {}, None, False
+    start = next(i for i, ln in enumerate(lines) if after_marker in ln)
+    counts, inside = {}, False
     for ln in lines[start:]:
         if "Freq." in ln and "Percent" in ln:
             inside = True
             continue
         if not inside:
             continue
-        hit = re.match(r"\s*([0-9.]+)\s*\|\s*([\d,]+)\s+([\d.]+)", ln)
+        hit = re.match(r"\s*([0-9.]+)\s*\|\s*([\d,]+)\s+[\d.]+", ln)
         if hit:
-            bins[hit.group(1)] = (int(hit.group(2).replace(",", "")), float(hit.group(3)))
-            continue
-        hit = re.match(r"\s*Total\s*\|\s*([\d,]+)", ln)
-        if hit:
-            total = int(hit.group(1).replace(",", ""))
+            counts[hit.group(1)] = int(hit.group(2).replace(",", ""))
+        elif re.match(r"\s*Total\s*\|", ln):
             break
-    return bins, total
+    return counts
 
-bins_ger, total_ger = parse_bin_freq("./data/intermediate/germany/05_descriptives.log",
-                                     after_marker="tab max_TC_sample if samesame==1")
-bins_spa, total_spa = parse_bin_freq(
-    "./data/intermediate/spain/descriptive_stats/desstats_sple_keytab2011_long.log")
+def parse_bin_counts_tabstat(log_path):
+    """Counts per bin from a `tabstat ..., by(max_TC_sample) statistics(... n)` block."""
+    with open(log_path, encoding="utf-8", errors="replace") as f:
+        text = f.read()
+    counts = {}
+    for block in re.split(r"\n(?=\s*(?:[0-9.]+|Total)\s*\|)", text):
+        head = re.match(r"\s*([0-9.]+)\s*\|", block)
+        if not head:
+            continue
+        rows = re.findall(r"\|\s+([\d.]+)\s+[\d.]+", block)
+        if rows:
+            counts[head.group(1)] = int(float(rows[-1]))   # last stat row is N
+    return counts
+
+def with_pct(counts):
+    """Attach a percentage to each count, so both countries are derived identically."""
+    total = sum(counts.values())
+    return {b: (n, 100.0 * n / total) for b, n in counts.items()}, total
+
+bins_ger, total_ger = with_pct(parse_bin_counts_tab(
+    "./data/intermediate/germany/05_descriptives.log",
+    after_marker="tab max_TC_sample if samesame==1"))
+bins_spa, total_spa = with_pct(parse_bin_counts_tabstat(
+    "./data/intermediate/spain/descriptive_stats/desstats_sple_id_basic2011.log"))
 
 table_bins = pd.DataFrame(
     {"Germany N":  [bins_ger[b][0] for b in _BIN_LABELS],
