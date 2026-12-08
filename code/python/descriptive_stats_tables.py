@@ -11,6 +11,7 @@ import seaborn as sn
 # import pytesseract as tb
 
 import csv
+import re
 
 pd.set_option('display.max_columns', None)
 pd.set_option('display.max_rows', None)
@@ -474,13 +475,19 @@ def _whole_df(tab, country):
             recs[(country, i, stat)] = vals
     return pd.DataFrame(recs, index=_COLS).T
 
+def _whole_n(tab, country):
+    """Number of individuals per group, taken from the age column of the tabstat."""
+    return {(country, i): int(float(tab.loc['age', f'N {i}'])) for i in range(3)}
+
 table_whole = pd.concat([_whole_df(tab_ger_whole, "Germany"),
                          _whole_df(tab_spa_main, "Spain")])
+n_whole = {**_whole_n(tab_ger_whole, "Germany"), **_whole_n(tab_spa_main, "Spain")}
 
-# LaTeX (Mean / Median / (SD) per group), matching the paper layout
-_colspec = "l" * (3 + len(_COLS))
+# LaTeX (N, then Mean / Median / (SD) per group), matching the paper layout
+_cols_n = [r"$N$"] + _COLS
+_colspec = "lll" + "r" * len(_cols_n)
 _lines = [rf"\begin{{tabular}}{{{_colspec}}}", r"\toprule",
-          r" &  &  & " + " & ".join(_COLS) + r" \\", r"\midrule"]
+          r" &  &  & " + " & ".join(_cols_n) + r" \\", r"\midrule"]
 for ci, country in enumerate(["Germany", "Spain"]):
     if ci:
         _lines.append(r"\midrule")
@@ -489,9 +496,10 @@ for ci, country in enumerate(["Germany", "Spain"]):
         med  = table_whole.loc[(country, i, "Median")]
         sd   = table_whole.loc[(country, i, "SD")]
         head = country if i == 0 else ""
-        _lines.append(f"{head} & {i} & Mean & " + " & ".join(f"{v:.2f}" for v in mean) + r" \\")
-        _lines.append(r" &  & Median & "        + " & ".join(f"{v:.2f}" for v in med)  + r" \\")
-        _lines.append(r" &  &  & "              + " & ".join(f"({np.round(v, 2)})" for v in sd) + r" \\")
+        _lines.append(f"{head} & {i} & Mean & {n_whole[(country, i)]:,} & "
+                      + " & ".join(f"{v:.2f}" for v in mean) + r" \\")
+        _lines.append(r" &  & Median &  & " + " & ".join(f"{v:.2f}" for v in med) + r" \\")
+        _lines.append(r" &  &  &  & "       + " & ".join(f"({np.round(v, 2)})" for v in sd) + r" \\")
 _lines += [r"\bottomrule", r"\end{tabular}"]
 tex_whole_out = "\n".join(_lines)
 print(tex_whole_out)
@@ -986,6 +994,88 @@ print(tex_main_out)
 # print(f"Saved: {output_tex}")
 # <<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
 
+# ### Sample bins by number of completed unstable spells (`tab:desstats_bins`)
+#
+# Individual counts for the five `max_TC_sample` bins, where the half-steps are
+# right-censored (the person is in an unstable spell at the end of the window):
+#
+# - **Germany:** the first `tab max_TC_sample if samesame==1` block of
+#   `data/intermediate/germany/05_descriptives.log` (2011 window).
+# - **Spain:** `data/intermediate/spain/descriptive_stats/desstats_sple_keytab2011_long.log`.
+
+_BIN_LABELS = {
+    "0":   "No unstable spell",
+    ".5":  "In unstable spell, none completed",
+    "1":   "1 completed spell",
+    "1.5": "1 completed, in unstable spell",
+    "2":   "2 or more completed spells",
+}
+
+def parse_bin_freq(log_path, after_marker=None):
+    """Parse the first Stata frequency block after after_marker into {bin: (freq, pct)}, total."""
+    with open(log_path, encoding="utf-8", errors="replace") as f:
+        lines = f.read().split("\n")
+    start = 0
+    if after_marker is not None:
+        start = next(i for i, ln in enumerate(lines) if after_marker in ln)
+    bins, total, inside = {}, None, False
+    for ln in lines[start:]:
+        if "Freq." in ln and "Percent" in ln:
+            inside = True
+            continue
+        if not inside:
+            continue
+        hit = re.match(r"\s*([0-9.]+)\s*\|\s*([\d,]+)\s+([\d.]+)", ln)
+        if hit:
+            bins[hit.group(1)] = (int(hit.group(2).replace(",", "")), float(hit.group(3)))
+            continue
+        hit = re.match(r"\s*Total\s*\|\s*([\d,]+)", ln)
+        if hit:
+            total = int(hit.group(1).replace(",", ""))
+            break
+    return bins, total
+
+bins_ger, total_ger = parse_bin_freq("./data/intermediate/germany/05_descriptives.log",
+                                     after_marker="tab max_TC_sample if samesame==1")
+bins_spa, total_spa = parse_bin_freq(
+    "./data/intermediate/spain/descriptive_stats/desstats_sple_keytab2011_long.log")
+
+table_bins = pd.DataFrame(
+    {"Germany N":  [bins_ger[b][0] for b in _BIN_LABELS],
+     "Germany \\%": [bins_ger[b][1] for b in _BIN_LABELS],
+     "Spain N":    [bins_spa[b][0] for b in _BIN_LABELS],
+     "Spain \\%":   [bins_spa[b][1] for b in _BIN_LABELS]},
+    index=[_BIN_LABELS[b] for b in _BIN_LABELS])
+
+# Memo rows: the "at least" aggregates the bins imply.
+def _at_least(bins, total, keys):
+    n = sum(bins[k][0] for k in keys)
+    return n, 100.0 * n / total
+
+_memo = [("At least 1 completed spell", ["1", "1.5", "2"]),
+         ("At least 2 completed spells", ["2"])]
+
+_lines = [r"\begin{tabular}{lrrrr}", r"\toprule",
+          r"Spells completed in window & \multicolumn{2}{c}{Germany} & \multicolumn{2}{c}{Spain} \\",
+          r"\cmidrule(lr){2-3} \cmidrule(lr){4-5}",
+          r" & $N$ & \% & $N$ & \% \\", r"\midrule"]
+for b, label in _BIN_LABELS.items():
+    _lines.append(f"{label} & {bins_ger[b][0]:,} & {bins_ger[b][1]:.2f} & "
+                  f"{bins_spa[b][0]:,} & {bins_spa[b][1]:.2f}" + r" \\")
+_lines.append(r"\midrule")
+_lines.append(f"Total & {total_ger:,} & 100.00 & {total_spa:,} & 100.00" + r" \\")
+_lines.append(r"\midrule")
+for label, keys in _memo:
+    gn, gp = _at_least(bins_ger, total_ger, keys)
+    sn, sp = _at_least(bins_spa, total_spa, keys)
+    _lines.append(f"{label} & {gn:,} & {gp:.2f} & {sn:,} & {sp:.2f}" + r" \\")
+_lines += [r"\bottomrule", r"\end{tabular}"]
+tex_bins_out = "\n".join(_lines)
+print(tex_bins_out)
+
+table_bins
+
+
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 # Each paper table is saved as its own fragment in output/tables/fragments/.
 # code/python/assemble_tables.py then joins the fragments in paper order into
@@ -1023,6 +1113,10 @@ _reorg_save("A.3", "Industry of last employment, Spain", tex_spa_ind)
 # PAPER: Table A.19 -- Descriptive Stats, conditioning by number of spells
 _reorg_save("A.19", "Descriptive Stats, conditioning by number of spells",
             "% tab:desstats_all\n" + tex_whole_out)
+
+# PAPER: Table A.20 -- Sample bins by number of completed unstable spells
+_reorg_save("A.20", "Sample bins by number of completed unstable spells",
+            "% tab:desstats_bins\n" + tex_bins_out)
 
 print("[TABLE-REORG] Saved descriptive-table fragments to " + _REORG_FRAG_DIR)
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<

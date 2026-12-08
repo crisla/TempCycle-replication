@@ -604,7 +604,9 @@ print(f'  delta:  data={delta_hat:.5f}, model={best_mean_del:.5f}, diff={best_me
 
 
 # ---- Model fit: grouped bar chart ----
-os.makedirs('./sample_selection', exist_ok=True)
+# [EMPTY-DIRS COMMENTED OUT] created an empty ./sample_selection folder in the repo root;
+# figures are saved to output/sample_selection/ (created by run_all.py) instead.
+# os.makedirs('./sample_selection', exist_ok=True)
 
 fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharey=True)
 bar_w = 0.35

@@ -31,14 +31,6 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-<!-- >>>>>>>>>>>>>>>>>>>>>>>>>>> [NO-GERMANY-STAGE COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
-`run_all.py` is the single entry point. It first tries the **Stata stage**
-(Spain, Germany) and then runs the **Python stage**. A Stata stage runs only
-if a Stata executable is on `PATH` (or named in `$TEMPCYCLE_STATA`) *and* the
-restricted microdata are in place; otherwise it is skipped with a message and
-the shipped intermediate output is used. 
-<<<<<<<<<<<<<<<<<<<<<<<<< [NO-GERMANY-STAGE COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<< -->
-<!-- >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [NO-GERMANY-STAGE ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
 `run_all.py` is the single entry point. It first tries the Spanish **Stata
 stage** and then runs the **Python stage**. The Stata stage runs only if a
 Stata executable is on `PATH` (or named in `$TEMPCYCLE_STATA`) *and* the
@@ -46,7 +38,6 @@ Spanish microdata (MCVL) are in place; otherwise it is skipped with a message
 and the shipped intermediate output is used. The German Stata code only runs
 inside the FDZ, so `run_all.py` never tries it and always uses the shipped
 German `.log` files.
-<!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<< [NO-GERMANY-STAGE ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<< -->
 
 It writes LaTeX tables to `output/tables/` and figures to `output/figures/`.
 
@@ -55,15 +46,8 @@ It writes LaTeX tables to `output/tables/` and figures to `output/figures/`.
 The package can never be run end to end on one machine. The German data (SIAB)
 cannot be stored locally. They stay inside the FDZ and code can only be run
 on them remotely by the FDZ.
-<!-- >>>>>>>>>>>>>>>>>>>>>>>>>>> [NO-GERMANY-STAGE COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
-On a local machine, `run_all.py` therefore
-always skips the Germany stage and uses the German `.log` files in
-`data/intermediate/germany/`. 
-<<<<<<<<<<<<<<<<<<<<<<<<< [NO-GERMANY-STAGE COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<< -->
-<!-- >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [NO-GERMANY-STAGE ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> -->
 `run_all.py` therefore never runs the German code; it uses the German `.log`
 files in `data/intermediate/germany/`.
-<!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<< [NO-GERMANY-STAGE ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<< -->
 
 If you have access to both microdata sources, the full replication has two
 steps: Germany first, then Spain.
@@ -109,14 +93,13 @@ This one command does two things. First it runs the Spanish microdata code
 (the Stata do-files in `code/spain/`) on the MCVL. Then it puts the results of both
 countries together: it builds all tables and figures in `output/` from the
 fresh Spanish output and the German logs from step 1.3.
-<!-- <<<<<<<<<<<<<<<<<<<<<<<<<<<< [MICRODATA-STEPS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<< -->
 
 ## Software, runtime and seeds
 
 | | |
 |---|---|
 | Python | 3.12.9 (run end-to-end on macOS, Darwin 23.4.0) |
-| Python packages | pinned in `requirements.txt`: pandas 2.2.3, NumPy 2.0.0, SciPy 1.14.1, Matplotlib 3.9.2, seaborn 0.13.2, xlrd 2.0.1 (Jupyter 1.0.0 only for the notebooks) |
+| Python packages | pinned in `requirements.txt`: pandas 2.2.3, NumPy 2.0.0, SciPy 1.14.1, Matplotlib 3.9.2, seaborn 0.13.2, xlrd 2.0.1 |
 | Stata | release 17 (`version 17` is set in both master do-files; see note below) |
 | Stata user-written packages | none identified in `code/` (a text search for common ssc commands found none) |
 | Runtime | about 11 s for the Python stage on a laptop; no special hardware |
@@ -149,11 +132,6 @@ files; `version 17` in `code/spain/master.do` is set to match Germany.
 │   └── intermediate/           Parsed CSVs written en route to the tables
 └── paper/                      Manuscript — added before submission; see its README
 ```
-
-<!-- >>>>>>>>>>>>>>>>>>>>>>>>>>> [WB-UNEMP COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
-Old aggregate/ line of the layout tree above. To restore, put it back in the tree.
-│   └── aggregate/              Public Eurostat / INE / IMF series
-<<<<<<<<<<<<<<<<<<<<<<<<< [WB-UNEMP COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<< -->
 
 ### List of tables and figures
 
@@ -190,7 +168,6 @@ Every table and figure in the paper is listed below. Each table in `main_tables.
 | Table A.18 | `results_tables.py` | `appendix_tables.tex` |
 | Table A.19 | `descriptive_stats_tables.py` | `appendix_tables.tex` |
 
-
 ## Data Availability and Provenance Statements
 
 Neither the SIAB nor the MCVL may be redistributed, and no microdata appears in
@@ -223,15 +200,6 @@ request process for both sources, are in
 | Unemployment rate, total (% of labour force, national estimate), Spain, 1991–2025 | `API_SL.UEM.TOTL.NE.ZS_DS2_en_csv_v2_78532.csv` | `data/aggregate/` | Yes | [World Bank, 2026](#ref-wb-unemp) |
 | Real GDP growth, Germany, Spain and EU, 1980–2031 | `imf-dm-export-20261118.xls` | `data/aggregate/` | Yes | [IMF](#ref-imf-gdp) |
 
-<!-- >>>>>>>>>>>>>>>>>>>>>>>>>>> [WB-UNEMP COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
-Old unemployment rows of the table above (Eurostat + INE, no longer read by
-build_bc_controls.py). To restore, put them back in place of the World Bank row.
-| Unemployment rate, ages 25–54, Germany and Spain, 1992–2020 | `une_rt_a_h__custom_24369257_spreadsheet.xlsx` | `data/aggregate/` | Yes | [Eurostat, 2026](#ref-une-rt-a-h) |
-| Unemployment rate, ages 25–54, Germany and Spain, 2016–2025 | `une_rt_a__custom_24370768_spreadsheet.xlsx` | `data/aggregate/` | Yes | [Eurostat, 2026](#ref-une-rt-a) |
-| Labour force and unemployed, Spain, ages 25–54, quarterly, 1976–1995 (EPA) | `01001.xlsx` | `data/aggregate/` | Yes | [INE](#ref-ine-epa) |
-<<<<<<<<<<<<<<<<<<<<<<<<< [WB-UNEMP COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<< -->
-
-
 ### Access to the restricted data
 
 How to request the SIAB and the MCVL, the conditions of access, and where to
@@ -246,13 +214,6 @@ cannot re-run the Stata stage or the Spanish sample-selection estimation
 
 ## Data References
 
-<!-- >>>>>>>>>>>>>>>>>>>>>>>>>>> [WB-UNEMP COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
-Old Eurostat and INE references. To restore, un-comment them and delete the
-World Bank reference below.
-- <a id="ref-une-rt-a"></a>Eurostat. 2026. “Unemployment by Sex and Age – Annual Data” (une_rt_a). Luxembourg: Eurostat. https://doi.org/10.2908/une_rt_a. Accessed on 18 November 2026.
-- <a id="ref-une-rt-a-h"></a>Eurostat. 2026. “Unemployment by Sex and Age (1992-2020) – Annual Data” (une_rt_a_h). Luxembourg: Eurostat. https://doi.org/10.2908/une_rt_a_h. Accessed on 18 November 2026.
-- <a id="ref-ine-epa"></a>Instituto Nacional de Estadística (INE). *Encuesta de Población Activa (EPA). Población de 16 y más años por sexo, grupos de edad y relación con la actividad económica* (table 01001), quarterly, 1976T3–1992T4. Madrid: INE. https://www.ine.es/jaxi/Tabla.htm?path=/t22/e308/meto_02/pae/px/l0/&file=01001.px. Accessed on 18 November 2026.
-<<<<<<<<<<<<<<<<<<<<<<<<< [WB-UNEMP COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<< -->
 - <a id="ref-wb-unemp"></a>World Bank. 2026. “Unemployment, total (% of total labor force) (national estimate)” (SL.UEM.TOTL.NE.ZS). *World Development Indicators*, last updated 11 November 2026. Washington, DC: World Bank. https://data.worldbank.org/indicator/SL.UEM.TOTL.NE.ZS. Accessed on 12 November 2026.
 - Graf, Tobias; Grießemer, Stephan; Köhler, Markus; Lehnert, Claudia; Moczall, Andreas; Oertel, Martina; Schmucker, Alexandra; Schneider, Andreas; Seth, Stefan; Thomsen, Ulrich; vom Berge, Philipp (2023): "Weakly anonymous Version of the Sample of Integrated Labour Market Biographies (SIAB) – Version 7521 v1". Research Data Centre of the Federal Employment Agency (BA) at the Institute for Employment Research (IAB). DOI: 10.5164/IAB.SIAB7521.de.en.v1
 The data access was provided via on-site use at the Research Data Centre (FDZ) of the German Federal Employment Agency (BA) at the Institute for Employment Research (IAB)  and subsequently remote data access. Accessed on 7 July 2026.
