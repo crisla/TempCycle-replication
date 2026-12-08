@@ -8,10 +8,18 @@
 
 This script is the single entry point. It runs, in order:
 
-  1. Stata stage (Spain, Germany): `code/<country>/master.do`, but only if a
-     Stata executable is on PATH (or $TEMPCYCLE_STATA) AND the restricted
-     microdata are in place (Germany: only inside the FDZ, $TEMPCYCLE_FDZ=1).
-     Otherwise the stage is skipped with a message.
+  [NO-GERMANY-STAGE COMMENTED OUT] old text of step 1:
+  #  1. Stata stage (Spain, Germany): `code/<country>/master.do`, but only if a
+  #     Stata executable is on PATH (or $TEMPCYCLE_STATA) AND the restricted
+  #     microdata are in place (Germany: only inside the FDZ, $TEMPCYCLE_FDZ=1).
+  #     Otherwise the stage is skipped with a message.
+  [NO-GERMANY-STAGE ADDED] new text of step 1:
+  1. Stata stage (Spain only): `code/spain/master.do`, but only if a Stata
+     executable is on PATH (or $TEMPCYCLE_STATA) AND the MCVL is in place.
+     Otherwise the stage is skipped with a message. The German Stata code
+     (`code/germany/`) only runs inside the FDZ, so it is never tried here;
+     the shipped German logs in `data/intermediate/germany/` are used.
+  [NO-GERMANY-STAGE ADDED END]
   2. Python stage: turns the Stata decomposition and descriptive-statistics
      output in `data/intermediate/` into the LaTeX tables and figures.
 
@@ -41,38 +49,70 @@ ROOT = Path(__file__).resolve().parent
 # Steps run with cwd=ROOT, so the scripts' relative paths resolve.
 #   script, description, expected output, needs_restricted_microdata
 STEPS = [
+    # >>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>
+    # Old entries: these scripts no longer write the combined .tex files.
+    # ("code/python/results_tables.py",
+    #  "Decomposition tables -> output/tables/results_tables.tex",
+    #  "output/tables/results_tables.tex",
+    #  False),
+    # ("code/python/descriptive_stats_tables.py",
+    #  "Descriptive statistics -> output/tables/descriptive_stats_tables.tex",
+    #  "output/tables/descriptive_stats_tables.tex",
+    #  False),
+    # <<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>
     ("code/python/results_tables.py",
-     "Decomposition tables -> output/tables/results_tables.tex",
-     "output/tables/results_tables.tex",
+     "Decomposition tables -> output/tables/fragments/",
+     "output/tables/main_tables.tex",  # fragments are deleted once assembled
      False),
     ("code/python/descriptive_stats_tables.py",
-     "Descriptive statistics -> output/tables/descriptive_stats_tables.tex",
-     "output/tables/descriptive_stats_tables.tex",
+     "Descriptive statistics -> output/tables/fragments/",
+     "output/tables/main_tables.tex",  # fragments are deleted once assembled
      False),
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<
     ("code/python/sample_selection_germany.py",
      "Sample selection, Germany (discrete 2x2 GMM)",
-     "output/sample_selection/selection_germany.json",
+     # [JSON-TO-DATA] was "output/sample_selection/selection_germany.json"
+     "data/intermediate/selection_germany.json",
      False),
     ("code/python/sample_selection_spain.py",
      "Sample selection, Spain (discrete 2x2 GMM)",
-     "output/sample_selection/selection_spain.json",
+     # [JSON-TO-DATA] was "output/sample_selection/selection_spain.json"
+     "data/intermediate/selection_spain.json",
      True),
+    # >>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>
+    # ("code/python/sample_selection_tables.py",
+    #  "Sample-selection tables -> output/tables/sample_selection_tables.tex",
+    #  "output/tables/sample_selection_tables.tex",
+    #  False),
+    # <<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>
     ("code/python/sample_selection_tables.py",
-     "Sample-selection tables -> output/tables/sample_selection_tables.tex",
-     "output/tables/sample_selection_tables.tex",
+     "Sample-selection tables -> output/tables/fragments/",
+     "output/tables/main_tables.tex",  # fragments are deleted once assembled
      False),
+    ("code/python/assemble_tables.py",
+     "Assemble paper tables -> output/tables/main_tables.tex + appendix_tables.tex",
+     "output/tables/appendix_tables.tex",
+     False),
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<
     ("code/python/results_interpretation_figures.py",
      "Expected-remaining-duration figures -> output/figures/*.png",
-     "output/figures/het_DD_base_a.png",
+     # [FIGURE-REORG] was "output/figures/het_DD_base_a.png"
+     "output/figures/figure_A01.png",
      False),
     ("code/python/sample_selection_figures.py",
      "Spain sample-selection figures (from shipped estimates)",
-     "output/sample_selection/type_grid_2x2.png",
+     # [SCRATCH-CLEANUP] was "output/sample_selection/type_grid_2x2.png"; that
+     # folder is deleted at the end of the run, so check the paper figure instead.
+     "output/figures/figure_06.png",
      False),
-    ("code/python/plot_atypical.py",
-     "Atypical-employment incidence (Figure 1) -> output/figures/",
-     "output/figures/atypical_incidence_by_year.png",
+      ("code/python/plot_atypical.py",
+     "Atypical employment incidence figure -> data/aggregate/",
+     # [FIGURE-REORG] was "output/figures/atypical_incidence_by_year.png"
+     "output/figures/figure_01.png",
      False),
+     
 ]
 
 
@@ -85,15 +125,47 @@ STEPS = [
 # ---------------------------------------------------------------------------
 STATA_CANDIDATES = ["stata-mp", "stata-se", "stata", "StataMP", "StataSE"]
 
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# Folder holding the MCVL (with its 2021/ subfolder) and the duration CSVs.
+# Must match raw_dir and dur_dir in code/spain/master.do and DUR_DIR in
+# code/python/sample_selection_spain.py.
+# >>>>>>>>>>>>>>>>>>>>>>>>>> [LOCAL-RAW-PATH COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>
+# Temporary local folder used for the test run (MCVL and duration CSVs in one
+# place). To use it again, un-comment this line, set SPAIN_DUR_DIR below to
+# the same folder, and comment out the REPO-RAW-PATH ADDED block.
+# SPAIN_RAW_DIR = Path("/Users/darasoboleva/TempRawMCVL")
+# SPAIN_DUR_DIR = SPAIN_RAW_DIR
+# <<<<<<<<<<<<<<<<<<<<<<<< [LOCAL-RAW-PATH COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [REPO-RAW-PATH ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# Back to the folders inside the repository (see data/raw/README.md).
+SPAIN_RAW_DIR = ROOT / "data" / "raw" / "spain" / "rawfiles"
+SPAIN_DUR_DIR = ROOT / "data" / "raw" / "spain" / "duration"
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [REPO-RAW-PATH ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
 STATA_STAGES = [
     # Spain: MCVL placed as described in data/raw/README.md.
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+    # ("Spain (MCVL)", "code/spain", "master.do",
+    #  ROOT / "data" / "raw" / "spain" / "rawfiles" / "2021", None),
+    # <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
     ("Spain (MCVL)", "code/spain", "master.do",
-     ROOT / "data" / "raw" / "spain" / "rawfiles" / "2021", None),
-    # Germany: the SIAB never leaves the FDZ, so this stage is opt-in and only
-    # meaningful inside the FDZ/JoSuA environment (set TEMPCYCLE_FDZ=1 there).
-    ("Germany (SIAB)", "code/germany", "master.do",
-     None, "TEMPCYCLE_FDZ"),
+     SPAIN_RAW_DIR / "2021", None),
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>> [NO-GERMANY-STAGE COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+    # The SIAB is never available outside the FDZ, so run_all.py no longer
+    # checks for or tries the Germany stage. To restore, un-comment these lines.
+    # # Germany: the SIAB never leaves the FDZ, so this stage is opt-in and only
+    # # meaningful inside the FDZ/JoSuA environment (set TEMPCYCLE_FDZ=1 there).
+    # ("Germany (SIAB)", "code/germany", "master.do",
+    #  None, "TEMPCYCLE_FDZ"),
+    # <<<<<<<<<<<<<<<<<<<<<<<<< [NO-GERMANY-STAGE COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
 ]
+
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [SCRATCH-CLEANUP ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+SCRATCH_DIRS = ["output/intermediate", "output/sample_selection"]
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [SCRATCH-CLEANUP ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # Fresh Stata logs written by the Spain pipeline -> where the Python stage reads them.
 SPAIN_LOG_SYNC = [("code/spain/results", "data/intermediate/spain/results"),
@@ -170,7 +242,20 @@ def run_stata_stages():
     return failed, skipped
 
 # Inputs that only exist if the user has placed restricted microdata.
-RAW_MARKER = ROOT / "data" / "raw" / "spain" / "duration"
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# RAW_MARKER = ROOT / "data" / "raw" / "spain" / "duration"
+# <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# The duration CSVs now sit in SPAIN_RAW_DIR next to the MCVL. That folder
+# exists before Stata has written them, so check for one of the CSVs that
+# sample_selection_spain.py reads instead of for the folder.
+# >>>>>>>>>>>>>>>>>>>>>>>>>> [LOCAL-RAW-PATH COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>
+# RAW_MARKER = SPAIN_RAW_DIR / "dur_2011_T_1obs_unfin_v21.csv"
+# <<<<<<<<<<<<<<<<<<<<<<<< [LOCAL-RAW-PATH COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [REPO-RAW-PATH ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+RAW_MARKER = SPAIN_DUR_DIR / "dur_2011_T_1obs_unfin_v21.csv"
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [REPO-RAW-PATH ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 
 def run_step(script, description):
@@ -190,8 +275,24 @@ def main():
     print("TempCycle - replication (Stata stage if possible, then Python stage)")
     failed, skipped = [], []
 
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>> [BC-CONTROLS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    # Build data/aggregate/bc_controls_ext.csv BEFORE the Stata stage, because
+    # code/spain/create_cycle_controls.do (called by Main_harmonized.do) reads it.
+    bc_script = "code/python/build_bc_controls.py"
+    if not run_step(bc_script, "Business-cycle controls -> data/aggregate/bc_controls_ext.csv"):
+        failed.append(bc_script)
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<< [BC-CONTROLS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<
+
     stata_failed, stata_skipped = run_stata_stages()
     failed.extend(stata_failed)
+
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [SCRATCH-CLEANUP ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    # Scratch folders the Python steps write into (temporary German CSVs, and
+    # sample-selection PNGs not used in the paper). Created here, deleted at the
+    # end of the run (see below). To undo: delete both SCRATCH-CLEANUP blocks.
+    for scratch in SCRATCH_DIRS:
+        (ROOT / scratch).mkdir(parents=True, exist_ok=True)
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [SCRATCH-CLEANUP ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
     for script, description, _output, needs_raw in STEPS:
         if not (ROOT / script).exists():
@@ -199,12 +300,18 @@ def main():
             failed.append(script)
             continue
 
-        if needs_raw and not RAW_MARKER.is_dir():
+        # >>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>
+        # if needs_raw and not RAW_MARKER.is_dir():
+        # <<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<
+        # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+        if needs_raw and not RAW_MARKER.is_file():
+        # <<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<
             print(f"\n{'=' * 78}\n--- SKIPPED: {description}\n    ({script})")
             print("    This step needs restricted Spanish microdata (MCVL), which")
             print("    is not distributed with this package. The fitted estimates it")
             print("    would produce ship pre-computed at")
-            print("    output/sample_selection/selection_spain.json, so the step")
+            # [JSON-TO-DATA] was: print("    output/sample_selection/selection_spain.json, so the step")
+            print("    data/intermediate/selection_spain.json, so the step")
             print("    below still builds the paper's table.")
             print("    See data/raw/README.md to obtain the MCVL.")
             print('=' * 78, flush=True)
@@ -215,6 +322,11 @@ def main():
             failed.append(script)
 
     print(f"\n{'=' * 78}\nSUMMARY\n{'=' * 78}")
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>> [BC-CONTROLS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    bc_status = "FAILED" if bc_script in failed else (
+        "ok" if (ROOT / "data/aggregate/bc_controls_ext.csv").exists() else "ran, output missing")
+    print(f"  [{bc_status:>22}]  {Path(bc_script).name:<30} -> data/aggregate/bc_controls_ext.csv")
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<< [BC-CONTROLS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<
     for script, _description, output, _needs_raw in STEPS:
         if script in skipped:
             status = "skipped (no microdata)"
@@ -228,6 +340,13 @@ def main():
 
     for name in stata_skipped:
         print(f"  [{'skipped (no Stata/data)':>22}]  Stata stage: {name}")
+
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [SCRATCH-CLEANUP ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    # Delete the scratch folders so output/ only holds figures/ and tables/.
+    for scratch in SCRATCH_DIRS:
+        shutil.rmtree(ROOT / scratch, ignore_errors=True)
+    print(f"\n  Deleted scratch folders: {', '.join(SCRATCH_DIRS)}")
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [SCRATCH-CLEANUP ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
     if failed:
         print(f"\n{len(failed)} step(s) failed: {', '.join(failed)}")

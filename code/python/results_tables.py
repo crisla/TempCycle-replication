@@ -789,6 +789,28 @@ print(format_res_table((tables[0],spa_res_quits,tables[-1],spa_res_slow), includ
 
 import re
 
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# Each paper table is saved as its own fragment in output/tables/fragments/.
+# code/python/assemble_tables.py then joins the fragments in paper order into
+# output/tables/main_tables.tex (Tables 1-9) and
+# output/tables/appendix_tables.tex (Tables A.1-A.19).
+# To undo: delete every [TABLE-REORG ADDED] block and un-comment every
+# [TABLE-REORG COMMENTED OUT] block in this file.
+import os as _reorg_os
+_REORG_FRAG_DIR = "./output/tables/fragments/"
+_reorg_os.makedirs(_REORG_FRAG_DIR, exist_ok=True)
+
+def _reorg_save(table_no, title, tex_str):
+    """Save one paper table, e.g. table_no='3' -> table_03.tex, 'A.4' -> table_A04.tex."""
+    if table_no.startswith("A."):
+        fname = "table_A{:02d}.tex".format(int(table_no[2:]))
+    else:
+        fname = "table_{:02d}.tex".format(int(table_no))
+    with open(_REORG_FRAG_DIR + fname, "w", encoding="utf-8") as _f:
+        _f.write("% Table {}: {}\n".format(table_no, title))
+        _f.write(tex_str.rstrip("\n") + "\n")
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
 def relabel(s, name):
     """Return a copy of Series s with .name changed to `name`."""
     s = s.copy()
@@ -881,6 +903,10 @@ sections = []
 # SD in levels available for both countries.
 sections.append("% tab:results_main -- Baseline decomposition\n" +
     tex([relabel(ger_res, 'Germany'), relabel(spa_res_11, 'Spain')], include_sd=True))
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table 3 -- Baseline Results: variance decomposition of unstable spells
+_reorg_save("3", "Baseline Results: variance decomposition of unstable spells", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 2. Temporary contracts / mostly-temp (tab:results_mixed) ─────────────────
 # Generated labels: 'Mostly Temporary jobs' / 'Mixed (>45% temp)'
@@ -891,6 +917,10 @@ t = apply_header(t,
     country_groups=[('Germany', 1), ('Spain', 1)],
     col_labels=['Mostly Temp', 'Mostly Temp'])
 sections.append("% tab:results_mixed -- Mostly-temporary contracts\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table 4 -- Temporary contracts: variance decomposition of unstable spells
+_reorg_save("4", "Temporary contracts: variance decomposition of unstable spells", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 3. By sex (decomp_sex) ────────────────────────────────────────────────────
 t = tex([ger_res_fem, ger_res_mal, spa_res_fem, spa_res_mal], include_sd=True)
@@ -898,6 +928,10 @@ t = apply_header(t,
     country_groups=[('Germany', 2), ('Spain', 2)],
     col_labels=['female', 'male', 'female', 'male'])
 sections.append("% decomp_sex -- Decomposition by sex\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table 5 -- Decomposition by sex
+_reorg_save("5", "Decomposition by sex", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 4. Business cycle controls (tab:results_spain_BC) ────────────────────────
 # ger_res is currently labeled 'Germany'; relabel to 'Baseline' for this table.
@@ -911,11 +945,19 @@ t = apply_header(t,
     col_labels=['Baseline', r'$\Delta$u', r'$\Delta$GDP',
                 'Baseline', r'$\Delta$u', r'$\Delta$GDP'])
 sections.append("% tab:results_spain_BC -- Business cycle controls\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table 6 -- Decomposition with Business cycle controls
+_reorg_save("6", "Decomposition with Business cycle controls", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 5. No outliers (appendix, no label in paper) ─────────────────────────────
 # Columns are already 'Germany' / 'Spain' — no header change needed.
 sections.append("% Appendix: No outliers\n" +
     tex([ger_res_noout, spa_res_11_noout], include_sd=True))
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table A.4 -- Main decomposition, no outliers
+_reorg_save("A.4", "Main decomposition, no outliers", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 6. Age groups (appendix, no label) ───────────────────────────────────────
 t = tex([ger_res_25_35, ger_res_35_55, spa_res_25_35, spa_res_35_55], include_sd=True)
@@ -923,6 +965,10 @@ t = apply_header(t,
     country_groups=[('Germany', 2), ('Spain', 2)],
     col_labels=['25-35', '35-55', '25-35', '35-55'])
 sections.append("% Appendix: Decomposition by age group (25-35 / 35-55)\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table A.5 -- Decomposition by age group
+_reorg_save("A.5", "Decomposition by age group", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 7. Age controls (appendix, no label) ─────────────────────────────────────
 # ger_res_age and spa_res_age were set in cells 43-44 and not overwritten.
@@ -933,14 +979,26 @@ t = apply_header(t,
     country_groups=[('Germany', 2), ('Spain', 2)],
     col_labels=['Baseline', 'Age controls', 'Baseline', 'Age controls'])
 sections.append("% Appendix: Decomposition with age controls\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table A.6 -- Decomposition with age controls
+_reorg_save("A.6", "Decomposition with age controls", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 8. Education (appendix, no label) ────────────────────────────────────────
 # Single-country tables — no country header needed; column labels already match.
 sections.append("% Appendix: Germany -- by educational level\n" +
     tex(res_ger_edu, include_sd=True))
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table A.7 -- Germany, by educational level
+_reorg_save("A.7", "Germany, by educational level", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 sections.append("% Appendix: Spain -- by educational level\n" +
     tex(res_spa_edu, include_sd=True))
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table A.8 -- Spain, by educational level
+_reorg_save("A.8", "Spain, by educational level", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 9. Pure temporary spells (tab:purespells, appendix) ──────────────────────
 # ger_res needs 'Baseline'; spa_res_11 is already 'Baseline'.
@@ -951,6 +1009,10 @@ t = apply_header(t,
     col_labels=['Baseline', 'Only Temporary jobs',
                 'Baseline', 'Only Temporary Jobs'])
 sections.append("% tab:purespells -- Pure / only-temporary spells\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table A.9 -- Pure Temporary Spells
+_reorg_save("A.9", "Pure Temporary Spells", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 10. Spain time windows (tab:results_spain_sample, appendix) ──────────────
 # Spain-only, no country header. Generated labels '2011'/'2005'/'1999'/'1992'
@@ -958,6 +1020,10 @@ sections.append("% tab:purespells -- Pure / only-temporary spells\n" + t)
 t = tex(tables, include_sd=True)
 t = apply_header(t, col_labels=['Baseline', '2005-', '1999-', '1992-'])
 sections.append("% tab:results_spain_sample -- Spain, different time windows\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table 7 -- Spain, different time windows
+_reorg_save("7", "Spain, different time windows", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 
 # ── 11. Spain mixed spells (tab:spain_mixed, appendix) ────────────────────
@@ -980,6 +1046,10 @@ t = apply_header(t,
     country_groups=[('Spain', 3)],
     col_labels=['Baseline', 'Mostly Temporary', 'Mostly Unemployment'])
 sections.append("% tab:spain_mixed -- Spain mixed spells\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table A.11 -- Mixed Spells: Spain
+_reorg_save("A.11", "Mixed Spells: Spain", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 12. Germany time windows (tab:results_germany_sample, appendix) ──────────────
 # Germany-only, no country header. Generated labels '2016/2014/2011'
@@ -988,6 +1058,10 @@ tables_ger_windows = [ger_res, ger_res_2014, ger_res_2016]
 t = tex(tables_ger_windows, include_sd=True)
 t = apply_header(t, col_labels=['Baseline', '2014-', '2016-'])
 sections.append("% tab:results_germany_sample -- Germany, different time windows\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table A.12 -- Germany, different time windows
+_reorg_save("A.12", "Germany, different time windows", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 13. Germany mixed spells (tab:germany_mixed, appendix) ──────────────────
 # Baseline | Mostly Mini | Mostly Temporary | Mostly Unemployment (4 columns)
@@ -996,17 +1070,56 @@ t = apply_header(t,
     country_groups=[('Germany', 4)],
     col_labels=['Baseline', 'Mostly Mini', 'Mostly Temporary', 'Mostly Unemployment'])
 sections.append("% tab:germany_mixed -- Germany mixed spells\n" + t)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Table A.10 -- Mixed Spells: Germany
+_reorg_save("A.10", "Mixed Spells: Germany", sections[-1])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
-# ── Write file ────────────────────────────────────────────────────────────────
-output_tex = "./output/tables/results_tables.tex"
-with open(output_tex, 'w', encoding='utf-8') as f:
-    f.write("% Results Tables\n")
-    f.write("% Auto-generated by 'Results_Tables.ipynb'\n")
-    f.write("% Do not edit manually - re-run the notebook to update.\n\n")
-    f.write("\n\n".join(sections))
-    f.write("\n")
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# FLAG: Tables A.13 and A.18 appear in the paper but were NOT saved by the
+# original code. They were only printed to the console, combined into one
+# 4-column table (cells In[607]/In[608] above). This block is NEW code that
+# saves them as two separate tables, using the same data objects:
+#   tables[0]     = Spain baseline 2011- (results2011_T_harm)
+#   tables[-1]    = Spain baseline 1992- (results1992_T_harm)
+#   spa_res_slow  = 9-year gap           (Over9years1992_T_harm)
+#   spa_res_quits = Quits only           (results2011_T_harm_quits)
+# NOTE: the paper's "Baseline (2011-)" column in A.13/A.18 (sigma2_y = 1.852)
+# differs slightly from Table 3 (1.855). The current data give 1.855, so these
+# columns will not match the PDF until the paper is updated.
 
-print(f"Saved {len(sections)} tables to {output_tex}")
+# PAPER: Table A.13 -- Spain, large gaps between spells
+t = tex([relabel(tables[0], 'Baseline (2011-)'), spa_res_slow,
+         relabel(tables[-1], 'Baseline (1992-)')], include_sd=True)
+t = apply_header(t, col_labels=['Baseline (2011-)', '9-year gap', 'Baseline (1992-)'])
+_reorg_save("A.13", "Spain, large gaps between spells",
+            "% tab:spain_9yeargap -- Spain, large gaps between spells (NEW)\n" + t)
+
+# PAPER: Table A.18 -- Spain, quits
+t = tex([relabel(tables[0], 'Baseline (2011-)'), spa_res_quits], include_sd=True)
+t = apply_header(t, col_labels=['Baseline (2011-)', 'Quits'])
+_reorg_save("A.18", "Spain, quits",
+            "% tab:spain_quits -- Spain, quits (NEW)\n" + t)
+
+print("[TABLE-REORG] Saved results-table fragments to " + _REORG_FRAG_DIR)
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# The old combined file output/tables/results_tables.tex is no longer written.
+# The paper tables now go to output/tables/main_tables.tex and
+# output/tables/appendix_tables.tex (built by code/python/assemble_tables.py).
+# To restore, un-comment the lines below.
+# # ── Write file ────────────────────────────────────────────────────────────────
+# output_tex = "./output/tables/results_tables.tex"
+# with open(output_tex, 'w', encoding='utf-8') as f:
+#     f.write("% Results Tables\n")
+#     f.write("% Auto-generated by 'Results_Tables.ipynb'\n")
+#     f.write("% Do not edit manually - re-run the notebook to update.\n\n")
+#     f.write("\n\n".join(sections))
+#     f.write("\n")
+#
+# print(f"Saved {len(sections)} tables to {output_tex}")
+# <<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
 
 
 # In[ ]:

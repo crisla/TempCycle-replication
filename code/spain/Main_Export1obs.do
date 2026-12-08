@@ -24,12 +24,24 @@ foreach yi in 2011 2005 1999 1992{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "./baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "./baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "./prep_file_T_1obs.do"
 	di "Done with prep for year "`"$current_year"'	
 	
 	* Export Results for plot
-	export delimited id jobcount n_TC days sex_d age educ2 share_u state_next using "./rawfiles/duration/dur_`yi'_T_1obs_v21.csv", replace
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	export delimited id jobcount n_TC days sex_d age educ2 share_u state_next using "./rawfiles/duration/dur_`yi'_T_1obs_v21.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${dur_dir} = data/raw/spain/duration, set and created in master.do.
+	export delimited id jobcount n_TC days sex_d age educ2 share_u state_next using "${dur_dir}/dur_`yi'_T_1obs_v21.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	
 }
 
@@ -54,12 +66,24 @@ foreach yi in 2011 2005 1999 1992{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "./baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "./baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "./prep_file_P_1obs.do"
 	di "Done with prep for year "`"$current_year"'		
 	
 	* Export Results for plot
-	export delimited id jobcount n_PC days sex_d age educ2 cause state_next using "./rawfiles/duration/dur_`yi'_P_1obs_v21_strict.csv", replace
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	export delimited id jobcount n_PC days sex_d age educ2 cause state_next using "./rawfiles/duration/dur_`yi'_P_1obs_v21_strict.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${dur_dir} = data/raw/spain/duration, set and created in master.do.
+	export delimited id jobcount n_PC days sex_d age educ2 cause state_next using "${dur_dir}/dur_`yi'_P_1obs_v21_strict.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	
 }
 
@@ -73,7 +97,13 @@ foreach yi in 2011 2005 1999 1992{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "./baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "./baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "./prep_file_T_1obs.do"
 	di "Done with prep for year "`"$current_year"'	
 	
@@ -81,13 +111,23 @@ foreach yi in 2011 2005 1999 1992{
 	gen fin = 1-unfin
 	stset months, failure(fin)
 	
-	log using "./descriptive_stats/hazard_T${current_year}.log", replace
-	stsum
-	tabstat months fin, s(mean var sum)
-	log close
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [HAZARD-LOGS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>
+* hazard_T*.log is not used by any Python script and is not shipped.
+* To restore, un-comment the four lines below.
+*	log using "./descriptive_stats/hazard_T${current_year}.log", replace
+*	stsum
+*	tabstat months fin, s(mean var sum)
+*	log close
+* <<<<<<<<<<<<<<<<<<<<<<<<< [HAZARD-LOGS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<
 	
 	* Export Results for plot
-	export delimited id jobcount n_TC days sex_d age educ2 share_u state_next unfin year_first using "./rawfiles/duration/dur_`yi'_T_1obs_unfin_v21.csv", replace
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	export delimited id jobcount n_TC days sex_d age educ2 share_u state_next unfin year_first using "./rawfiles/duration/dur_`yi'_T_1obs_unfin_v21.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${dur_dir} = data/raw/spain/duration, set and created in master.do.
+	export delimited id jobcount n_TC days sex_d age educ2 share_u state_next unfin year_first using "${dur_dir}/dur_`yi'_T_1obs_unfin_v21.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	
 }
 
@@ -113,7 +153,13 @@ foreach yi in 2011 2005 1999 1992{
 	global current_year = `yi'
 	
 	* Prepare file
-	use "./baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	use "./baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+	use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	run "./prep_file_P_1obs.do"
 	di "Done with prep for year "`"$current_year"'	
 	
@@ -121,13 +167,23 @@ foreach yi in 2011 2005 1999 1992{
 	gen fin = 1-unfin
 	stset months, failure(fin)
 	
-	log using "./descriptive_stats/hazard_P${current_year}.log", replace
-	stsum
-	tabstat months fin, s(mean var sum)
-	log close
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [HAZARD-LOGS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>
+* hazard_P*.log is not used by any Python script and is not shipped.
+* To restore, un-comment the four lines below.
+*	log using "./descriptive_stats/hazard_P${current_year}.log", replace
+*	stsum
+*	tabstat months fin, s(mean var sum)
+*	log close
+* <<<<<<<<<<<<<<<<<<<<<<<<< [HAZARD-LOGS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<
 	
 	* Export Results for plot
-	export delimited id jobcount n_PC days sex_d age educ2 cause state_next unfin year_first using "./rawfiles/duration/dur_`yi'_P_1obs_unfin_v21_strict.csv", replace
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*	export delimited id jobcount n_PC days sex_d age educ2 cause state_next unfin year_first using "./rawfiles/duration/dur_`yi'_P_1obs_unfin_v21_strict.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${dur_dir} = data/raw/spain/duration, set and created in master.do.
+	export delimited id jobcount n_PC days sex_d age educ2 cause state_next unfin year_first using "${dur_dir}/dur_`yi'_P_1obs_unfin_v21_strict.csv", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	
 }
 

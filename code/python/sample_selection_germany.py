@@ -613,7 +613,9 @@ print(f'  delta:  data={delta_hat:.5f}, model={best_mean_del:.5f}, diff={best_me
 
 
 # ---- Model fit: grouped bar chart ----
-os.makedirs('./sample_selection', exist_ok=True)
+# [EMPTY-DIRS COMMENTED OUT] created an empty ./sample_selection folder in the repo root;
+# figures are saved to output/figures/ instead.
+# os.makedirs('./sample_selection', exist_ok=True)
 
 fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharey=True)
 bar_w = 0.35
@@ -812,7 +814,14 @@ fig.tight_layout()
 handles, labels = axes[0].get_legend_handles_labels()
 fig.legend(handles, labels, loc='lower center', ncol=4, fontsize=10,
            frameon=False, bbox_to_anchor=(0.5, -0.06))
-fig.savefig('./output/sample_selection/type_composition_paper_discrete_germany.png', bbox_inches='tight', dpi=150)
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# Old location. To restore, un-comment this line and delete the ADDED block below.
+# fig.savefig('./output/sample_selection/type_composition_paper_discrete_germany.png', bbox_inches='tight', dpi=150)
+# <<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Figure 7 -- Germany Type composition
+fig.savefig('./output/figures/figure_07.png', bbox_inches='tight', dpi=150)
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 plt.show()
 
 
@@ -1083,9 +1092,20 @@ _bins_out = [{"horizon": int(round(HORIZONS[_i] / 12)), "year": int(_yr),
               "N": int(round(float(data_N[_i])))}
              for _i, _yr in enumerate(YEARS)]
 
-os.makedirs("sample_selection", exist_ok=True)
-with open("output/sample_selection/selection_{}.json".format(_COUNTRY.lower()), "w") as _f:
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [JSON-TO-DATA COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# os.makedirs("sample_selection", exist_ok=True)
+# with open("output/sample_selection/selection_{}.json".format(_COUNTRY.lower()), "w") as _f:
+#     _json.dump({"country": _COUNTRY, "end_year": int(END_YEAR),
+#                 "params": _params, "bin_shares": _bins_out,
+#                 "windows": _windows_out, "dd": _dd_out}, _f, indent=2)
+# print("Wrote output/sample_selection/selection_{}.json".format(_COUNTRY.lower()))
+# <<<<<<<<<<<<<<<<<<<<<<<<< [JSON-TO-DATA COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [JSON-TO-DATA ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# The GMM estimates now live in data/intermediate/ (output/sample_selection/ is
+# deleted at the end of run_all.py).
+with open("data/intermediate/selection_{}.json".format(_COUNTRY.lower()), "w") as _f:
     _json.dump({"country": _COUNTRY, "end_year": int(END_YEAR),
                 "params": _params, "bin_shares": _bins_out,
                 "windows": _windows_out, "dd": _dd_out}, _f, indent=2)
-print("Wrote output/sample_selection/selection_{}.json".format(_COUNTRY.lower()))
+print("Wrote data/intermediate/selection_{}.json".format(_COUNTRY.lower()))
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [JSON-TO-DATA ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<

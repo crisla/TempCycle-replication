@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README</title>
+<style>
+  :root { --text:#1f2328; --muted:#59636e; --border:#d1d9e0; --bg-soft:#f6f8fa; --accent:#0b4f8a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--text);
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 1.9em; line-height: 1.25; margin: 0 0 .3em; }
+  h1 + p { color: var(--muted); margin: 0 0 2em; }
+  h2 { font-size: 1.4em; margin: 2.2em 0 .6em; padding-bottom: .3em; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.1em; margin: 1.6em 0 .5em; }
+  p, ul, ol { margin: .6em 0; }
+  ul, ol { padding-left: 1.5em; }
+  li { margin: .25em 0; }
+  li > p { margin: .25em 0; }
+  .check ul { list-style: none; padding-left: .2em; }
+  .box::before { content: "☐"; margin-right: .5em; color: var(--muted); }
+  .box.on::before { content: "☑"; color: var(--accent); }
+  a { color: var(--accent); }
+  code { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em;
+         background: var(--bg-soft); padding: .12em .35em; border-radius: 4px; word-break: break-word; }
+  pre { background: var(--bg-soft); padding: 12px 14px; border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+  pre code { background: none; padding: 0; word-break: normal; }
+  .table-wrap { overflow-x: auto; margin: .8em 0 1.2em; }
+  table { border-collapse: collapse; width: 100%; font-size: .93em; }
+  th, td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--bg-soft); font-weight: 600; }
+  .ph { background: #fff3c4; padding: 0 .25em; border-radius: 3px; }
+  /* Data sources table: no horizontal scrolling, fixed column widths */
+  #details-on-each-data-source + .table-wrap { overflow-x: visible; }
+  #details-on-each-data-source + .table-wrap table { table-layout: fixed; font-size: .88em; }
+  #details-on-each-data-source + .table-wrap td,
+  #details-on-each-data-source + .table-wrap th { padding: 6px 8px; }
+  #details-on-each-data-source + .table-wrap code,
+  #details-on-each-data-source + .table-wrap a { overflow-wrap: anywhere; word-break: normal; }
+  #details-on-each-data-source + .table-wrap th:nth-child(1) { width: 20%; }
+  #details-on-each-data-source + .table-wrap th:nth-child(2) { width: 23%; }
+  #details-on-each-data-source + .table-wrap th:nth-child(3) { width: 15%; }
+  #details-on-each-data-source + .table-wrap th:nth-child(4) { width: 12%; }
+  #details-on-each-data-source + .table-wrap th:nth-child(5) { width: 30%; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="replication-package">Replication package</h1>
+<h3
+id="so-alike-yet-so-different-a-non-parametric-variance-decomposition-of-unstable-employment-cycles">So
+alike, yet so different: A non-parametric variance decomposition of
+unstable employment cycles</h3>
+<p>Maia Güell (CUNEF Universidad, University of Edinburgh, CEPR, FEDEA,
+IZA) · Cristina Lafuente (University of Bath) · Jenny Peters (University
+of Edinburgh) · Hélène Turon (University of Bristol, IZA)</p>
+<hr />
+<h2 id="what-this-package-contains">What this package contains</h2>
+<p>Code and intermediate output to reproduce every table and figure in
+the paper.</p>
+<p>The analysis has two stages. The <strong>Stata stage</strong> turns
+restricted administrative microdata into aggregated decomposition and
+descriptive-statistics output. The <strong>Python stage</strong> turns
+that output into the paper's LaTeX tables and figures.</p>
+<p>Because the microdata cannot be redistributed, this package ships the
+<em>intermediate</em> output of the Stata stage. That means <strong>the
+entire Python stage runs out of the box, and all paper tables can be
+rebuilt with no data access whatsoever.</strong> The Stata code is
+included for inspection and for anyone who obtains the microdata
+themselves; see <a
+href="data/raw/README.html"><code>data/raw/README.md</code></a> for how
+to request it.</p>
+<h2 id="quick-start">Quick start</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> requirements.txt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> run_all.py</span></code></pre></div>
+<p><code>run_all.py</code> is the single entry point. It first tries the
+Spanish <strong>Stata stage</strong> and then runs the <strong>Python
+stage</strong>. The Stata stage runs only if a Stata executable is on
+<code>PATH</code> (or named in <code>$TEMPCYCLE_STATA</code>)
+<em>and</em> the Spanish microdata (MCVL) are in place; otherwise it is
+skipped with a message and the shipped intermediate output is used. The
+German Stata code only runs inside the FDZ, so <code>run_all.py</code>
+never tries it and always uses the shipped German <code>.log</code>
+files.</p>
+<p>It writes LaTeX tables to <code>output/tables/</code> and figures to
+<code>output/figures/</code>.</p>
+<h2 id="full-replication-from-the-microdata">Full replication from the
+microdata</h2>
+<p>The package can never be run end to end on one machine. The German
+data (SIAB) cannot be stored locally. They stay inside the FDZ and code
+can only be run on them remotely by the FDZ. <code>run_all.py</code>
+therefore never runs the German code; it uses the German
+<code>.log</code> files in <code>data/intermediate/germany/</code>.</p>
+<p>If you have access to both microdata sources, the full replication
+has two steps: Germany first, then Spain.</p>
+<h3 id="step-1-germany">Step 1: Germany</h3>
+<p><strong>1.1 Upload the code to the FDZ.</strong> Submit all the
+do-files in <code>code/germany/</code> to the FDZ for remote execution
+on the SIAB (see <a
+href="data/raw/README.html"><code>data/raw/README.md</code></a> for
+access).</p>
+<p><strong>1.2 Build the aggregate series and email them to the
+FDZ.</strong> The German code also needs three aggregate series that are
+not part of the SIAB. Build them from the repository root with</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> code/python/extra/build_germany_aggs.py</span></code></pre></div>
+<p>This script reads the public World Bank, IMF and IAB series and
+writes</p>
+<ul>
+<li><code>data/aggregate/germany_aggs_to_upload/071_unemp.dta</code></li>
+<li><code>data/aggregate/germany_aggs_to_upload/071_gdp_growth.dta</code></li>
+<li><code>data/aggregate/germany_aggs_to_upload/071_tightness.dta</code></li>
+</ul>
+<p>Only do-files can be submitted to the FDZ, so these three files
+should be emailed to <a
+href="mailto:iab.fdz@iab.de"><span>iab.fdz@iab.de</span></a> to be
+uploaded.</p>
+<p><strong>1.3 Download the log files.</strong> Once the FDZ has run the
+code and approved the output for disclosure, download the
+<code>.log</code> files and put them in
+<code>data/intermediate/germany/</code>, overwriting the ones shipped
+there.</p>
+<h3 id="step-2-spain">Step 2: Spain</h3>
+<p>Add the MCVL files to <code>data/raw/spain/rawfiles/2021/</code>, and
+run</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> run_all.py</span></code></pre></div>
+<p>This one command does two things. First it runs the Spanish microdata
+code (the Stata do-files in <code>code/spain/</code>) on the MCVL. Then
+it puts the results of both countries together: it builds all tables and
+figures in <code>output/</code> from the fresh Spanish output and the
+German logs from step 1.3.</p>
+<h2 id="software-runtime-and-seeds">Software, runtime and seeds</h2>
+<div class="table-wrap">
+<table>
+<tbody>
+<tr>
+<td>Python</td>
+<td>3.12.9 (run end-to-end on macOS, Darwin 23.4.0)</td>
+</tr>
+<tr>
+<td>Python packages</td>
+<td>pinned in <code>requirements.txt</code>: pandas 2.2.3, NumPy 2.0.0,
+SciPy 1.14.1, Matplotlib 3.9.2, seaborn 0.13.2, xlrd 2.0.1</td>
+</tr>
+<tr>
+<td>Stata</td>
+<td>release 17 (<code>version 17</code> is set in both master do-files;
+see note below)</td>
+</tr>
+<tr>
+<td>Stata user-written packages</td>
+<td>none identified in <code>code/</code> (a text search for common ssc
+commands found none)</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>about 11 s for the Python stage on a laptop; no special
+hardware</td>
+</tr>
+<tr>
+<td>Seeds</td>
+<td><code>42</code> in both sample-selection scripts
+(<code>np.random.seed(42)</code> and <code>seed=42</code> in the GMM
+optimiser); the figure scripts use no random draws</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The Stata release for the Spanish pipeline is not recorded in the
+original files; <code>version 17</code> in
+<code>code/spain/master.do</code> is set to match Germany.</p>
+<h2 id="repository-layout">Repository layout</h2>
+<pre><code>├── run_all.py                  Single entry point: business-cycle controls, Stata stage (if possible), then Python stage
+├── requirements.txt
+├── code/
+│   ├── germany/                Stata: SIAB pipeline (run inside the FDZ environment)
+│   ├── spain/                  Stata: MCVL pipeline
+│   │   ├── rawfiles/           Raw-file formatting and cleaning helpers
+│   │   └── extra/              Do-files not run by the pipeline (kept for reference)
+│   └── python/                 The ten scripts run_all.py calls
+├── data/
+│   ├── raw/                    EMPTY — restricted microdata goes here; see its README
+│   ├── intermediate/           Aggregated Stata output (ships with the package)
+│   │   ├── germany/            19 disclosure-cleared .log files
+│   │   └── spain/              Decomposition and descriptive-statistics logs
+│   └── aggregate/              Public World Bank / IMF series
+├── output/
+│   ├── tables/                 Generated .tex
+│   ├── figures/                Generated figures
+│   ├── sample_selection/       GMM estimates (.json) and selection figures
+│   └── intermediate/           Parsed CSVs written en route to the tables
+└── paper/                      Manuscript — added before submission; see its README</code></pre>
+<h3 id="list-of-tables-and-figures">List of tables and figures</h3>
+<div class="check">
+<ul>
+<li><span class="box on"></span>All tables and figures in the paper</li>
+<li><span class="box"></span>Selected tables and figures, as listed
+below</li>
+</ul>
+</div>
+<p>Every table and figure in the paper is listed below. Each table in
+<code>main_tables.tex</code> and <code>appendix_tables.tex</code> starts
+with a <code>% Table N: &lt;caption&gt;</code> comment.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Paper</th>
+<th>Program</th>
+<th>Output file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Figure 1</td>
+<td><code>plot_atypical.py</code></td>
+<td><code>output/figures/figure_01.png</code></td>
+</tr>
+<tr>
+<td>Figure 2</td>
+<td>— (illustrative figure)</td>
+<td>not produced by code</td>
+</tr>
+<tr>
+<td>Table 1</td>
+<td><code>descriptive_stats_tables.py</code></td>
+<td><code>main_tables.tex</code></td>
+</tr>
+<tr>
+<td>Table 2</td>
+<td><code>descriptive_stats_tables.py</code></td>
+<td><code>main_tables.tex</code></td>
+</tr>
+<tr>
+<td>Table 3</td>
+<td><code>results_tables.py</code></td>
+<td><code>main_tables.tex</code></td>
+</tr>
+<tr>
+<td>Table 4</td>
+<td><code>results_tables.py</code></td>
+<td><code>main_tables.tex</code></td>
+</tr>
+<tr>
+<td>Table 5</td>
+<td><code>results_tables.py</code></td>
+<td><code>main_tables.tex</code></td>
+</tr>
+<tr>
+<td>Table 6</td>
+<td><code>results_tables.py</code></td>
+<td><code>main_tables.tex</code></td>
+</tr>
+<tr>
+<td>Figure 3</td>
+<td><code>results_interpretation_figures.py</code></td>
+<td><code>output/figures/figure_03.png</code></td>
+</tr>
+<tr>
+<td>Figure 4</td>
+<td><code>results_interpretation_figures.py</code></td>
+<td><code>output/figures/figure_04.png</code></td>
+</tr>
+<tr>
+<td>Figure 5</td>
+<td>— (illustrative figure)</td>
+<td>not produced by code</td>
+</tr>
+<tr>
+<td>Table 7</td>
+<td><code>results_tables.py</code></td>
+<td><code>main_tables.tex</code></td>
+</tr>
+<tr>
+<td>Table 8</td>
+<td><code>sample_selection_spain.py</code> →
+<code>sample_selection_tables.py</code></td>
+<td><code>main_tables.tex</code></td>
+</tr>
+<tr>
+<td>Figure 6</td>
+<td><code>sample_selection_spain.py</code> →
+<code>sample_selection_figures.py</code></td>
+<td><code>output/figures/figure_06.png</code></td>
+</tr>
+<tr>
+<td>Table 9</td>
+<td><code>sample_selection_germany.py</code> →
+<code>sample_selection_tables.py</code></td>
+<td><code>main_tables.tex</code></td>
+</tr>
+<tr>
+<td>Figure 7</td>
+<td><code>sample_selection_germany.py</code></td>
+<td><code>output/figures/figure_07.png</code></td>
+</tr>
+<tr>
+<td>Table A.1</td>
+<td>— (table of formuli)</td>
+<td>not produced by code</td>
+</tr>
+<tr>
+<td>Table A.2</td>
+<td><code>descriptive_stats_tables.py</code></td>
+<td><code>appendix_tables.tex</code></td>
+</tr>
+<tr>
+<td>Table A.3</td>
+<td><code>descriptive_stats_tables.py</code></td>
+<td><code>appendix_tables.tex</code></td>
+</tr>
+<tr>
+<td>Tables A.4–A.13</td>
+<td><code>results_tables.py</code></td>
+<td><code>appendix_tables.tex</code></td>
+</tr>
+<tr>
+<td>Figure A.1</td>
+<td><code>results_interpretation_figures.py</code></td>
+<td><code>output/figures/figure_A01.png</code></td>
+</tr>
+<tr>
+<td>Tables A.14–A.15</td>
+<td><code>sample_selection_{spain,germany}.py</code> →
+<code>sample_selection_tables.py</code></td>
+<td><code>appendix_tables.tex</code></td>
+</tr>
+<tr>
+<td>Tables A.16–A.17</td>
+<td><code>sample_selection_{spain,germany}.py</code> →
+<code>sample_selection_tables.py</code></td>
+<td><code>appendix_tables.tex</code></td>
+</tr>
+<tr>
+<td>Table A.18</td>
+<td><code>results_tables.py</code></td>
+<td><code>appendix_tables.tex</code></td>
+</tr>
+<tr>
+<td>Table A.19</td>
+<td><code>descriptive_stats_tables.py</code></td>
+<td><code>appendix_tables.tex</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="data-availability-and-provenance-statements">Data Availability
+and Provenance Statements</h2>
+<p>Neither the SIAB nor the MCVL may be redistributed, and no microdata
+appears in this repository. The German <code>.log</code> files included
+here were disclosure-cleared by the FDZ and approved for publication.
+The Spanish files included here are aggregated estimation and
+descriptive output only. Full details, including the request process for
+both sources, are in <a
+href="data/raw/README.html"><code>data/raw/README.md</code></a>.</p>
+<h3 id="statement-about-rights">Statement about rights</h3>
+<div class="check">
+<ul>
+<li><span class="box on"></span>I certify that the authors have
+legitimate access to and permission to use the data used in this
+manuscript.</li>
+<li><span class="box"></span>I certify that the authors have documented
+permission to redistribute the data contained in this package.</li>
+</ul>
+</div>
+<h3 id="summary-of-availability">Summary of availability</h3>
+<div class="check">
+<ul>
+<li><span class="box"></span>All data are publicly available.</li>
+<li><span class="box on"></span>Some data cannot be made publicly
+available.</li>
+<li><span class="box"></span>No data can be made publicly
+available.</li>
+</ul>
+</div>
+<h3 id="details-on-each-data-source">Details on each data source</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Files</th>
+<th>Location</th>
+<th>Provided</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIAB 7521 v1 (Sample of Integrated Labour Market Biographies,
+1975–2021), Germany</td>
+<td>microdata</td>
+<td>FDZ environment only</td>
+<td>No</td>
+<td>FDZ of the BA at the IAB; <a
+href="data/raw/README.html">access</a></td>
+</tr>
+<tr>
+<td>MCVL <em>con datos fiscales</em>, 2021 edition (Muestra Continua de
+Vidas Laborales), Spain</td>
+<td><code>MCVL2021PERSONAL_CDF.txt</code>,
+<code>MCVL2021PRESTAC_CDF.txt</code>,
+<code>MCVL2021AFILIAD1–4_CDF.txt</code></td>
+<td><code>data/raw/spain/rawfiles/2021/</code></td>
+<td>No</td>
+<td>Seguridad Social (DGOSS); <a
+href="data/raw/README.html">access</a></td>
+</tr>
+<tr>
+<td>Derived from SIAB: decomposition and descriptive-statistics
+output</td>
+<td>19 Stata <code>.log</code> files</td>
+<td><code>data/intermediate/germany/</code></td>
+<td>Yes</td>
+<td>Produced by <code>code/germany/</code> inside the FDZ;
+disclosure-cleared and released by the FDZ</td>
+</tr>
+<tr>
+<td>Derived from MCVL: decomposition output</td>
+<td>Stata <code>.log</code> files and parsed <code>.csv</code></td>
+<td><code>data/intermediate/spain/results/</code></td>
+<td>Yes</td>
+<td>Produced by <code>code/spain/</code>; aggregated estimates only
+(variance components, N, moments)</td>
+</tr>
+<tr>
+<td>Derived from MCVL: descriptive statistics</td>
+<td>Stata <code>.log</code> files and parsed <code>.csv</code></td>
+<td><code>data/intermediate/spain/descriptive_stats/</code></td>
+<td>Yes</td>
+<td>Produced by <code>code/spain/</code>; aggregated counts and summary
+statistics only</td>
+</tr>
+<tr>
+<td>Unemployment rate, total (% of labour force, national estimate),
+Spain, 1991–2025</td>
+<td><code>API_SL.UEM.TOTL.NE.ZS_DS2_en_csv_v2_78532.csv</code></td>
+<td><code>data/aggregate/</code></td>
+<td>Yes</td>
+<td><a href="#ref-wb-unemp">World Bank, 2026</a></td>
+</tr>
+<tr>
+<td>Real GDP growth, Germany, Spain and EU, 1980–2031</td>
+<td><code>imf-dm-export-20261118.xls</code></td>
+<td><code>data/aggregate/</code></td>
+<td>Yes</td>
+<td><a href="#ref-imf-gdp">IMF</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="access-to-the-restricted-data">Access to the restricted
+data</h3>
+<p>How to request the SIAB and the MCVL, the conditions of access, and
+where to place the files are described in <a
+href="data/raw/README.html"><code>data/raw/README.md</code></a>.</p>
+<h3 id="limitations">Limitations</h3>
+<p>Without access to the SIAB and the MCVL, a replicator can rebuild
+every table and generated figure in the paper from the shipped
+intermediate output, but cannot re-run the Stata stage or the Spanish
+sample-selection estimation
+(<code>sample_selection_spain.py</code>).</p>
+<h2 id="data-references">Data References</h2>
+<ul>
+<li><a id="ref-wb-unemp"></a>World Bank. 2026. “Unemployment, total (%
+of total labor force) (national estimate)” (SL.UEM.TOTL.NE.ZS).
+<em>World Development Indicators</em>, last updated 11 November 2026.
+Washington, DC: World Bank. <a
+href="https://data.worldbank.org/indicator/SL.UEM.TOTL.NE.ZS">https://data.worldbank.org/indicator/SL.UEM.TOTL.NE.ZS</a>.
+Accessed on 12 November 2026.</li>
+<li>Graf, Tobias; Grießemer, Stephan; Köhler, Markus; Lehnert, Claudia;
+Moczall, Andreas; Oertel, Martina; Schmucker, Alexandra; Schneider,
+Andreas; Seth, Stefan; Thomsen, Ulrich; vom Berge, Philipp (2023):
+"Weakly anonymous Version of the Sample of Integrated Labour Market
+Biographies (SIAB) – Version 7521 v1". Research Data Centre of the
+Federal Employment Agency (BA) at the Institute for Employment Research
+(IAB). DOI: 10.5164/IAB.SIAB7521.de.en.v1 The data access was provided
+via on-site use at the Research Data Centre (FDZ) of the German Federal
+Employment Agency (BA) at the Institute for Employment Research (IAB)
+and subsequently remote data access. Accessed on 7 July 2026.</li>
+<li>Dirección General de Ordenación de la Seguridad Social (DGOSS).
+2024. <em>Muestra Continua de Vidas Laborales con Datos Fiscales
+(MCVL-CDF)</em>, waves 2005–2023. Madrid: Ministerio de Inclusión,
+Seguridad Social y Migraciones. Obtained under a data-use agreement; not
+publicly available. Access: see <a
+href="data/raw/README.html"><code>data/raw/README.md</code></a>.
+Accessed on 18 March 2025.</li>
+<li><a id="ref-imf-gdp"></a>International Monetary Fund (IMF). 2026.
+<em>World Economic Outlook Database, October 2026</em>: Real GDP growth
+(annual percent change) (NGDP_RPCH). <a
+href="https://www.imf.org/external/datamapper/NGDP_RPCH@WEO/DEU/ESP/EU">https://www.imf.org/external/datamapper/NGDP_RPCH@WEO/DEU/ESP/EU</a>.
+Accessed on 18 November 2026.</li>
+</ul>
+<h2 id="software-citations">Software Citations</h2>
+<ul>
+<li>Python Software Foundation. Python 3.12. <a
+href="https://www.python.org">https://www.python.org</a></li>
+<li>The pandas development team. pandas 2.2.3. <a
+href="https://doi.org/10.5281/zenodo.3509134">https://doi.org/10.5281/zenodo.3509134</a>.
+McKinney, W. 2010. "Data Structures for Statistical Computing in
+Python." <em>Proceedings of the 9th Python in Science Conference</em>:
+56–61.</li>
+<li>Harris, C. R., et al. 2020. "Array Programming with NumPy."
+<em>Nature</em> 585: 357–362. <a
+href="https://doi.org/10.1038/s41586-020-2649-2">https://doi.org/10.1038/s41586-020-2649-2</a></li>
+<li>Virtanen, P., et al. 2020. "SciPy 1.0: Fundamental Algorithms for
+Scientific Computing in Python." <em>Nature Methods</em> 17: 261–272. <a
+href="https://doi.org/10.1038/s41592-019-0686-2">https://doi.org/10.1038/s41592-019-0686-2</a></li>
+<li>Hunter, J. D. 2007. "Matplotlib: A 2D Graphics Environment."
+<em>Computing in Science &amp; Engineering</em> 9(3): 90–95. <a
+href="https://doi.org/10.1109/MCSE.2007.55">https://doi.org/10.1109/MCSE.2007.55</a></li>
+<li>Waskom, M. L. 2021. "seaborn: Statistical Data Visualization."
+<em>Journal of Open Source Software</em> 6(60): 3021. <a
+href="https://doi.org/10.21105/joss.03021">https://doi.org/10.21105/joss.03021</a></li>
+<li>The xlrd developers. xlrd 2.0.1. <a
+href="https://github.com/python-excel/xlrd">https://github.com/python-excel/xlrd</a></li>
+<li>StataCorp. 2021. <em>Stata Statistical Software: Release 17</em>.
+College Station, TX: StataCorp LLC.</li>
+</ul>
+<h2 id="contact">Contact</h2>
+<p>For questions about the code, please contact Cristina Lafuente (<a
+href="mailto:clm96@bath.ac.uk">clm96@bath.ac.uk</a>) or Jenny Peters (<a
+href="mailto:jenny.peters@ed.ac.uk">jenny.peters@ed.ac.uk</a>).</p>
+</main>
+</body>
+</html>

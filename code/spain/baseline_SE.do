@@ -7,7 +7,13 @@
 // clear
 
 // Select the file - please refer to the README file in the rawfiles folder.
-use "rawfiles/MCVL_2021_retro.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+* use "rawfiles/MCVL_2021_retro.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${raw_dir} = data/raw/spain/rawfiles, set in master.do.
+use "${raw_dir}/MCVL_2021_retro.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 // gen age_in = year(dtin)-year(dtbirth)
 
 // Fix a couple of things first (to be added to baseline 2020 format file)
@@ -233,4 +239,10 @@ drop if _dup_admin > 0
 drop _dup_admin
 
 // Saving
-saveold "baseline_SE_21.dta", replace
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*saveold "baseline_SE_21.dta", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+saveold "${sample_dir}/baseline_SE_21.dta", replace
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<

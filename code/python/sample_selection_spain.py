@@ -62,8 +62,23 @@ print("Horizons (years): ", [h/12 for h in HORIZONS])
 # Load unstable (T) and stable (P) spell data for each window
 data_T, data_P = {}, {}
 for year in YEARS:
-    data_T[year] = pd.read_csv(f'./data/raw/spain/duration/dur_{year}_T_1obs_unfin_{VERSION}.csv')
-    data_P[year] = pd.read_csv(f'./data/raw/spain/duration/dur_{year}_P_1obs_unfin_{VERSION}_strict.csv')
+    # >>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>
+    # data_T[year] = pd.read_csv(f'./data/raw/spain/duration/dur_{year}_T_1obs_unfin_{VERSION}.csv')
+    # data_P[year] = pd.read_csv(f'./data/raw/spain/duration/dur_{year}_P_1obs_unfin_{VERSION}_strict.csv')
+    # <<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    # DUR_DIR must match dur_dir in code/spain/master.do and SPAIN_RAW_DIR in run_all.py.
+    # >>>>>>>>>>>>>>>>>>>>>>>> [LOCAL-RAW-PATH COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>
+    # Temporary local folder used for the test run. To use it again, un-comment
+    # this line and comment out the REPO-RAW-PATH ADDED line below.
+    # DUR_DIR = '/Users/darasoboleva/TempRawMCVL'
+    # <<<<<<<<<<<<<<<<<<<<<< [LOCAL-RAW-PATH COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>>> [REPO-RAW-PATH ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    DUR_DIR = './data/raw/spain/duration'
+    # <<<<<<<<<<<<<<<<<<<<<<<<<< [REPO-RAW-PATH ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<
+    data_T[year] = pd.read_csv(f'{DUR_DIR}/dur_{year}_T_1obs_unfin_{VERSION}.csv')
+    data_P[year] = pd.read_csv(f'{DUR_DIR}/dur_{year}_P_1obs_unfin_{VERSION}_strict.csv')
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<
     data_T[year]['months'] = data_T[year]['days'] / 30
     data_P[year]['months'] = data_P[year]['days'] / 30
 
@@ -589,7 +604,9 @@ print(f'  delta:  data={delta_hat:.5f}, model={best_mean_del:.5f}, diff={best_me
 
 
 # ---- Model fit: grouped bar chart ----
-os.makedirs('./sample_selection', exist_ok=True)
+# [EMPTY-DIRS COMMENTED OUT] created an empty ./sample_selection folder in the repo root;
+# figures are saved to output/sample_selection/ (created by run_all.py) instead.
+# os.makedirs('./sample_selection', exist_ok=True)
 
 fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharey=True)
 bar_w = 0.35
@@ -1047,9 +1064,20 @@ _bins_out = [{"horizon": int(round(HORIZONS[_i] / 12)), "year": int(_yr),
               "N": int(round(float(data_N[_i])))}
              for _i, _yr in enumerate(YEARS)]
 
-os.makedirs("sample_selection", exist_ok=True)
-with open("output/sample_selection/selection_{}.json".format(_COUNTRY.lower()), "w") as _f:
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [JSON-TO-DATA COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# os.makedirs("sample_selection", exist_ok=True)
+# with open("output/sample_selection/selection_{}.json".format(_COUNTRY.lower()), "w") as _f:
+#     _json.dump({"country": _COUNTRY, "end_year": int(END_YEAR),
+#                 "params": _params, "bin_shares": _bins_out,
+#                 "windows": _windows_out, "dd": _dd_out}, _f, indent=2)
+# print("Wrote output/sample_selection/selection_{}.json".format(_COUNTRY.lower()))
+# <<<<<<<<<<<<<<<<<<<<<<<<< [JSON-TO-DATA COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [JSON-TO-DATA ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# The GMM estimates now live in data/intermediate/ (output/sample_selection/ is
+# deleted at the end of run_all.py).
+with open("data/intermediate/selection_{}.json".format(_COUNTRY.lower()), "w") as _f:
     _json.dump({"country": _COUNTRY, "end_year": int(END_YEAR),
                 "params": _params, "bin_shares": _bins_out,
                 "windows": _windows_out, "dd": _dd_out}, _f, indent=2)
-print("Wrote output/sample_selection/selection_{}.json".format(_COUNTRY.lower()))
+print("Wrote data/intermediate/selection_{}.json".format(_COUNTRY.lower()))
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [JSON-TO-DATA ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<

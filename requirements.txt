@@ -8,7 +8,10 @@ numpy==2.0.0
 scipy==1.14.1
 matplotlib==3.9.2
 seaborn==0.13.2
+# [BC-CONTROLS ADDED] reads the IMF DataMapper .xls in code/python/build_bc_controls.py
+xlrd==2.0.1
 
-# Only needed to open the working notebooks in notebooks/;
-# run_all.py does not require it.
-jupyter==1.0.0
+# [NOTEBOOKS-REMOVED COMMENTED OUT] notebooks/ was deleted, so Jupyter is no longer needed.
+# # Only needed to open the working notebooks in notebooks/;
+# # run_all.py does not require it.
+# jupyter==1.0.0

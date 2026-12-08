@@ -7,7 +7,7 @@
 * of Figure 1 (code/python/plot_atypical.py). The Germany half comes from the
 * matching section of code/germany/05_descriptives.do.
 *
-* Trimmed from Descriptive_stats_long.do (the full original descriptives file,
+* Trimmed from Descriptive_stats_long.do (now in extra/) (the full original descriptives file,
 * kept for reference and not part of this package) so that master.do can
 * produce this one log without the ~250 unused ones.
 *
@@ -26,7 +26,13 @@
 * Spain equivalent used here: temporary contracts (state=="T").
 * =============================================================================
 
-use "baseline_SE_21.dta", clear
+* >>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+*use "baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [RAW-PATHS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* ${sample_dir} = data/raw/spain, set in master.do.
+use "${sample_dir}/baseline_SE_21.dta", clear
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [RAW-PATHS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 * Define atypical (temporary) employment: state=="T" in the MCVL
 gen atypical = (state == "T")
@@ -54,6 +60,13 @@ gen int m_out = mofd(cdtout)
 
 * Number of months each spell is active
 gen int nmonths = m_out - m_in + 1
+
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [EXPAND-MEMORY ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* Keep only the variables used from here on, so that `expand` copies 6
+* columns instead of every column of baseline_SE_21.dta. Same result, much
+* less memory (the full version needed ~43 GB). To undo: delete this block.
+keep id atypical cdtin cdtout m_in nmonths
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [EXPAND-MEMORY ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 * Expand each spell into one row per active month
 expand nmonths

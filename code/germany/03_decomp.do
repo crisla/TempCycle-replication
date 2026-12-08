@@ -48,9 +48,17 @@ global no_outliers = 2
 	* Prepare file
 	* do "$prog/032_decomp_prep.do"
 	* di "Done with prep for Baseline Decomposition without Outliers"
-	
+
 	* Then run decomposition:
 	* do "$prog/032_decomp.do"
+
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* Re-enabled: produces 032_decomp.log, shipped in data/intermediate/germany/.
+* To undo, delete this block.
+	do "$prog/032_decomp_prep.do"
+	di "Done with prep for Baseline Decomposition without Outliers"
+	do "$prog/032_decomp.do"
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 	
 * revert to default spec		
 global no_outliers = 0 
@@ -68,7 +76,16 @@ global no_outliers = 0
 	
 
 
-/* By Age group * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+* >>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>
+* This line opened a /* ... */ block that switched off everything from here to
+* the end of the file (age, age controls, education, business-cycle controls,
+* 041-044). To switch it off again, un-comment the line below and the closing
+* line near the end of the file, and delete the two ADDED blocks next to them.
+* /* By Age group * * * * * * * * * * * * * * * * * * * * * * * * * * *
+* <<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* By Age group * * * * * * * * * * * * * * * * * * * * * * * * * * *
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 	local bottom_age = 25
 	foreach top_age in 35 55{
@@ -187,6 +204,10 @@ cap log close
 	
 	* Then run decomposition:
 	* do "$prog/041_decomp.do"
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* Re-enabled: produces 041_decomp.log. To undo, delete this block.
+	do "$prog/041_decomp.do"
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 
 
@@ -197,15 +218,30 @@ cap log close
 	
 * Then run decomposition:
 	* do "$prog/042_decomp.do"
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* Re-enabled: produces 042_decomp.log. To undo, delete this block.
+	do "$prog/042_decomp.do"
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
-* Decomposition: Majority Temp jobs * * * * * * * * * * * * * * * * * * * * * * * * * * * 
+* Decomposition: Majority Temp jobs * * * * * * * * * * * * * * * * * * * * * * * * * * *
 
 	* do "$prog/043_decomp.do"
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* Re-enabled: produces 043_decomp.log. To undo, delete this block.
+	do "$prog/043_decomp.do"
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 * Decomposition: Majority Unemployment * * * * * * * * * * * * * * * * * * * * * * * * * * *
 	* do "$prog/044_decomp.do"
-	
-*/	
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* Re-enabled: produces 044_decomp.log. To undo, delete this block.
+	do "$prog/044_decomp.do"
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
+* >>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>
+* Closing line of the /* ... */ block opened at "By Age group" (see there).
+* */
+* <<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<
 
 
 

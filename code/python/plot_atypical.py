@@ -1,65 +1,88 @@
 import os
-import re
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 
-# Resolve paths relative to the repository root so it runs from any working
-# directory. This file lives in code/python/, so the root is two levels up.
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-INTERMEDIATE = os.path.join(ROOT, "data", "intermediate")
+# Resolve paths relative to this script so it runs from any working directory.
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+DATA_DIR = os.path.join(ROOT, "data", "aggregate")
 
-# Stata `list year atypical N` log files, one per country. Both ship with this
-# package; they are rewritten by code/spain/incidence_atypical.do and
-# code/germany/05_descriptives.do when the Stata stage runs on the microdata.
-SOURCES = {
-    "Spain": os.path.join(INTERMEDIATE, "spain", "descriptive_stats", "incidence_atypical_by_year.log"),
-    "Germany": os.path.join(INTERMEDIATE, "germany", "05_descriptives.log"),
-}
-
-CSV_PATH = os.path.join(ROOT, "data", "aggregate", "atypical_incidence.csv")
-PNG_PATH = os.path.join(ROOT, "output", "figures", "atypical_incidence_by_year.png")
-
-# Matches table rows like:  1. | 2011   .3257515   5513430 |
-ROW_RE = re.compile(r"\|\s*(\d{4})\s+([\d.]+)\s+(\d+)\s*\|")
+# Adjust the file name if yours differs. Columns: year, country, atypical, N
+CSV_PATH = os.path.join(DATA_DIR, "atypical_incidence.csv")
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# Old file name. To restore, un-comment this line and delete the ADDED block below.
+# PNG_PATH = os.path.join(ROOT, "output", "figures", "atypical_incidence_by_year.png")
+# <<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# PAPER: Figure 1 -- Incidence of Atypical Employment
+PNG_PATH = os.path.join(ROOT, "output", "figures", "figure_01.png")
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [FIGURE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 
-def parse_log(path, country):
-    """Extract (year, atypical, N) rows from the `list year atypical N` block."""
-    with open(path) as f:
-        lines = f.readlines()
+# >>>>>>>>>>>>>>>>>>>>>>>>>>> [ATYPICAL-LOGS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+# Old loader: read both countries from the hand-filled data/aggregate CSV.
+# To restore, un-comment this function, delete the ATYPICAL-LOGS ADDED blocks
+# (here and at the bottom of the file) and un-comment the old __main__ line.
+# def load_data(path):
+#     df = pd.read_csv(path)
+#     missing = {"year", "country", "atypical", "N"} - set(df.columns)
+#     if missing:
+#         raise ValueError(f"Missing columns in {path}: {sorted(missing)}")
+#     return df.sort_values(["country", "year"])
+# <<<<<<<<<<<<<<<<<<<<<<<<< [ATYPICAL-LOGS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
 
-    # Find the listing command, then read the box that follows.
-    start = next(i for i, ln in enumerate(lines) if "list year atypical N" in ln)
+
+# >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [ATYPICAL-LOGS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+# New loader: read the yearly table straight from the Stata logs.
+#   Germany: data/intermediate/germany/05_descriptives.log
+#            (code/germany/05_descriptives.do, "list year atypical N")
+#   Spain:   data/intermediate/spain/descriptive_stats/incidence_atypical_by_year.log
+#            (code/spain/incidence_atypical.do; run_all.py copies it here from
+#            code/spain/descriptive_stats/ after the Spain Stata stage)
+# Stops with an error if either log, or the table inside it, is missing.
+import re
+
+INTERMEDIATE_DIR = os.path.join(ROOT, "data", "intermediate")
+GERMANY_LOG = os.path.join(INTERMEDIATE_DIR, "germany", "05_descriptives.log")
+SPAIN_LOG = os.path.join(INTERMEDIATE_DIR, "spain", "descriptive_stats",
+                         "incidence_atypical_by_year.log")
+
+# One row of Stata's `list` output, e.g. "  1. | 2011   .3257515   5513430 |"
+_ROW = re.compile(r"^\s*\d+\.\s*\|\s*(\d{4})\s+([-+0-9.eE]+)\s+(\d+)\s*\|\s*$")
+
+
+def read_atypical_log(path, country):
+    """Parse the first `list year atypical N` table in a Stata log."""
+    if not os.path.isfile(path):
+        raise FileNotFoundError(
+            f"{country} atypical-incidence log not found: {path}\n"
+            "Run the Stata stage that produces it (see the header of this file)."
+        )
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        lines = fh.read().splitlines()
+
+    start = next((i for i, l in enumerate(lines)
+                  if l.strip().startswith(". list year atypical N")), None)
+    if start is None:
+        raise ValueError(f"No '. list year atypical N' table in {path}")
 
     rows = []
-    for ln in lines[start:]:
-        m = ROW_RE.search(ln)
+    for line in lines[start + 1:]:
+        m = _ROW.match(line)
         if m:
-            year, atypical, n = m.groups()
-            rows.append({
-                "year": int(year),
-                "country": country,
-                "atypical": float(atypical),
-                "N": int(n),
-            })
-        elif rows and "+----" in ln:
-            # Reached the closing border after collecting rows.
-            break
-
+            rows.append((int(m.group(1)), country, float(m.group(2)), int(m.group(3))))
+        elif rows and line.strip().startswith("+"):
+            break  # closing border of the table
     if not rows:
-        raise ValueError(f"No data rows found in {path}")
-    return rows
+        raise ValueError(f"Found the table header but no rows in {path}")
+    return pd.DataFrame(rows, columns=["year", "country", "atypical", "N"])
 
 
-def build_csv():
-    records = []
-    for country, path in SOURCES.items():
-        records.extend(parse_log(path, country))
-    df = pd.DataFrame(records, columns=["year", "country", "atypical", "N"])
-    df.to_csv(CSV_PATH, index=False)
-    print(f"Saved: {CSV_PATH}")
-    return df
+def load_data_from_logs():
+    df = pd.concat([read_atypical_log(SPAIN_LOG, "Spain"),
+                    read_atypical_log(GERMANY_LOG, "Germany")], ignore_index=True)
+    return df.sort_values(["country", "year"])
+# <<<<<<<<<<<<<<<<<<<<<<<<<<<< [ATYPICAL-LOGS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 
 def make_plot(df):
@@ -85,5 +108,9 @@ def make_plot(df):
 
 
 if __name__ == "__main__":
-    df = build_csv()
-    make_plot(df)
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>> [ATYPICAL-LOGS COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
+    # make_plot(load_data(CSV_PATH))
+    # <<<<<<<<<<<<<<<<<<<<<<<<< [ATYPICAL-LOGS COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<<<<
+    # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [ATYPICAL-LOGS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+    make_plot(load_data_from_logs())
+    # <<<<<<<<<<<<<<<<<<<<<<<<<<<< [ATYPICAL-LOGS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<

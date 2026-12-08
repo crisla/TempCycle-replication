@@ -78,6 +78,15 @@ global no_outliers = 0
 
 * do "$prog/02_entire_spells.do"
 
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* Re-enabled so one submission runs the whole German pipeline. 01 builds
+* 01_dataprep.dta from the SIAB; 02 builds 02_entirespells.dta and
+* 05_descriptives.dta, which 03_decomp.do and 05_descriptives.do read.
+* To undo, delete this block.
+do "$prog/01_clean.do"
+do "$prog/02_entire_spells.do"
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
+
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	Analysis - variance decomposition
@@ -107,6 +116,15 @@ global no_outliers = 0
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 
 * do "$prog/03_decomp.do"
+
+* >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [GERMANY-STEPS ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+* Re-enabled. Writes 031-037 and 041-044 logs (all decomposition logs shipped in
+* data/intermediate/germany/) and 037_decomp.dta, which 05_descriptives.do
+* reads, so it must run before 05. Needs $orig/071_unemp.dta,
+* $orig/071_gdp_growth.dta and $orig/071_tightness.dta (034_decomp_prep.do).
+* To undo, delete this block.
+do "$prog/03_decomp.do"
+* <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [GERMANY-STEPS ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 	Descriptive Statistics
