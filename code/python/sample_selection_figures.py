@@ -19,6 +19,7 @@ No random draws, so no seed. Run from the repository root.
 """
 
 import json
+import os
 
 import matplotlib
 matplotlib.use("Agg")  # headless backend
@@ -32,6 +33,8 @@ import numpy as np
 JSON_PATH = "./data/intermediate/selection_spain.json"
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<< [JSON-TO-DATA ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 OUT_DIR = "./output/sample_selection/"
+# run_all.py creates this scratch folder, but the script must also work on its own.
+os.makedirs(OUT_DIR, exist_ok=True)
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 # Paper figures are written to output/figures/ (Figure 6 below).
 FIG_DIR = "./output/figures/"

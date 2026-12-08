@@ -793,6 +793,8 @@ fig.suptitle(
     'Type composition: population vs one-cycle sample vs two-cycle (estimation) sample',
     fontsize=11)
 fig.tight_layout()
+# run_all.py creates this scratch folder, but the script must also work on its own.
+os.makedirs('./output/sample_selection', exist_ok=True)
 fig.savefig('./output/sample_selection/type_composition_paper_discrete.png', bbox_inches='tight', dpi=150)
 plt.show()
 

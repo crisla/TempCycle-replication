@@ -11,7 +11,11 @@ import seaborn as sn
 # import pytesseract as tb
 
 import csv
+import os
 import re
+
+# run_all.py creates this scratch folder, but the script must also work on its own.
+os.makedirs("./output/intermediate", exist_ok=True)
 
 pd.set_option('display.max_columns', None)
 pd.set_option('display.max_rows', None)
