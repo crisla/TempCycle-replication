@@ -447,14 +447,19 @@ print(table_merged.to_latex(escape=False,float_format="%.2f"))
 
 
 ## -- Whole-sample descriptive statistics, incl. never-unstable (max_TC_sample 0/1/2) --
-## Germany: Table 9 of 05_descriptives.log (Jenny's windowed-truncation fix, 2026-07-08)
-##          -> Results/descriptive_stats_ger_tab8.csv (the parser numbers tables by
-##          order of appearance, which shifted when the do-file was restructured;
-##          the do-file's own "Table 9" comment is the source of truth).
-## Spain:   descriptive_stats_spa_tab_sample1.csv (group 0 = never unstable, included)
+## Germany: Table 2 of 05_descriptives.log -> descriptive_stats_ger_tab1.csv.
+##          Group 2 holds 81,768 individuals, which is the decomposition sample
+##          (031_decomp_2011.log reports 163,536 = 2 spells x 81,768 people).
+##          The do-file builds this block on the same individuals as the
+##          decomposition, keeping all of their spells rather than the first two.
+##          Table 9 (-> tab8) is the windowed collapse that matches Spain's
+##          "classic" binning, but its group 2 is 178,466, so its N does not
+##          line up with the decomposition.
+## Spain:   descriptive_stats_spa_tab_sample1.csv (group 0 = never unstable, included).
+##          Group 2 is 69,413, matching results2011_T_harm.log (138,826 = 2 x 69,413).
 ## Both countries key on 'days_p~l' (days_p_total / days_p_all) for T_S.
 
-tab_ger_whole = pd.read_csv("./output/intermediate/descriptive_stats_ger_tab8.csv", index_col=0)
+tab_ger_whole = pd.read_csv("./output/intermediate/descriptive_stats_ger_tab1.csv", index_col=0)
 tab_ger_whole.index = stats_index
 tab_ger_whole = tab_ger_whole.T
 tab_ger_whole = tab_ger_whole.rename(index={"foreig~n": "foreign"})
@@ -487,24 +492,75 @@ table_whole = pd.concat([_whole_df(tab_ger_whole, "Germany"),
                          _whole_df(tab_spa_main, "Spain")])
 n_whole = {**_whole_n(tab_ger_whole, "Germany"), **_whole_n(tab_spa_main, "Spain")}
 
-# LaTeX (N, then Mean / Median / (SD) per group), matching the paper layout
-_cols_n = [r"$N$"] + _COLS
-_colspec = "lll" + "r" * len(_cols_n)
-_lines = [rf"\begin{{tabular}}{{{_colspec}}}", r"\toprule",
-          r" &  &  & " + " & ".join(_cols_n) + r" \\", r"\midrule"]
-for ci, country in enumerate(["Germany", "Spain"]):
-    if ci:
-        _lines.append(r"\midrule")
-    for i in range(3):
-        mean = table_whole.loc[(country, i, "Mean")]
-        med  = table_whole.loc[(country, i, "Median")]
-        sd   = table_whole.loc[(country, i, "SD")]
-        head = country if i == 0 else ""
-        _lines.append(f"{head} & {i} & Mean & {n_whole[(country, i)]:,} & "
-                      + " & ".join(f"{v:.2f}" for v in mean) + r" \\")
-        _lines.append(r" &  & Median &  & " + " & ".join(f"{v:.2f}" for v in med) + r" \\")
-        _lines.append(r" &  &  &  & "       + " & ".join(f"({np.round(v, 2)})" for v in sd) + r" \\")
-_lines += [r"\bottomrule", r"\end{tabular}"]
+# LaTeX: variables as rows, country x group as columns. Means with the SD
+# underneath in parentheses; the group N closes the table. Medians are kept in
+# `table_whole` for reference but are not printed in the paper layout.
+# -- Education shares, over workers with education recorded --
+# Germany's educ2 carries an extra "0" = unknown category which is large and
+# correlated with the bin (14.80% / 6.38% / 3.67% of groups 0 / 1 / 2). Spain has
+# no such row: its missings are already outside the base. So Germany's unknowns
+# are dropped as well rather than folded into Primary, which would otherwise make
+# the German "Primary" row largely a record-completeness indicator.
+_EDUC_LABELS = ["Primary", "Lower Secondary", "Upper Secondary", "College"]
+
+def _educ_shares(path, drop_unknown):
+    """Column shares (%) by group, over workers with education recorded."""
+    raw = pd.read_csv(path, index_col=0)
+    counts = raw.iloc[0:-1:2][["0", "1", "2"]]          # count rows, drop Total
+    if drop_unknown:
+        counts = counts.iloc[1:]                        # drop educ2 == "0"
+    counts = counts.apply(lambda c: c.astype(str).str.replace(",", "").astype(float))
+    counts.index = _EDUC_LABELS
+    return 100.0 * counts / counts.sum()
+
+educ_shares = {
+    "Germany": _educ_shares("./output/intermediate/descriptive_stats_ger_tab4.csv", True),
+    "Spain":   _educ_shares("./data/intermediate/spain/descriptive_stats/"
+                            "descriptive_stats_spa_other_sample1.csv", False)}
+
+# T_S / T_U are left out: Germany's tabstat runs after `drop if min_year < 2011`
+# while Spain's does not, so the two countries' cumulative durations are measured
+# over different histories and are not comparable. They stay in `table_whole`.
+_DEMOG = [("Age", "Age"), ("Female", "Female"), ("Non-national", "Non-national")]
+_SPELLS = [(r"$N_S$", r"$N_S$: number stable spells"),
+           (r"$N_U$", r"$N_U$: number unstable spells")]
+_ORDER = [("Germany", i) for i in range(3)] + [("Spain", i) for i in range(3)]
+
+def _stat_rows(rows):
+    """Mean row plus a parenthesised SD row underneath, for each variable."""
+    out = []
+    for col, label in rows:
+        means = [table_whole.loc[(c, i, "Mean"), col] for c, i in _ORDER]
+        sds   = [table_whole.loc[(c, i, "SD"),   col] for c, i in _ORDER]
+        out.append(label + " & " + " & ".join(f"{v:.2f}" for v in means) + r" \\")
+        out.append(r"    & "    + " & ".join(f"({v:.2f})" for v in sds)  + r" \\")
+    return out
+
+_lines = [r"\begin{table}[h!]",
+          r"    \centering",
+          r"    \caption{Descriptive Statistics by Number of Completed Unstable Spells}",
+          r"\begin{tabular}{lcccccc}",
+          r"\toprule",
+          r" & \multicolumn{3}{c}{Germany} & \multicolumn{3}{c}{Spain} \\",
+          r"\cmidrule(lr){2-4} \cmidrule(lr){5-7}",
+          r"Completed unstable spells & 0 & 1 & 2+ & 0 & 1 & 2+ \\",
+          r"\midrule"]
+_lines += _stat_rows(_DEMOG)
+# Education rows are column shares; the SD line under each is held at 0.00 so
+# the block lines up with the other variables.
+for _label in _EDUC_LABELS:
+    _lines.append(_label + " & "
+                  + " & ".join(f"{educ_shares[c].loc[_label, str(i)]:.2f}"
+                               for c, i in _ORDER) + r" \\")
+    _lines.append(r"    & " + " & ".join(["(0.00)"] * len(_ORDER)) + r" \\")
+_lines.append(r"\midrule")
+_lines += _stat_rows(_SPELLS)
+_lines += [r"\hline \hline",
+           r"$N$ & " + " & ".join(f"{n_whole[(c, i)]:,}" for c, i in _ORDER) + r" \\",
+           r"\bottomrule",
+           r"\end{tabular}",
+           r" \label{tab:descriptive_stats_bins}",
+           r"\end{table}"]
 tex_whole_out = "\n".join(_lines)
 print(tex_whole_out)
 
