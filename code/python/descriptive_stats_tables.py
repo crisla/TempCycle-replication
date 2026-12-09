@@ -579,11 +579,18 @@ tab_ger_educ = pd.read_csv("./output/intermediate/descriptive_stats_ger_tab4.csv
 # tab_ger_educ.loc[:,'Freq.'] = tab_ger_educ.loc[:,'Freq.'].apply(lambda x: x.replace(",","")).apply(pd.to_numeric)
 # tab_ger_educ.loc[:,'Cum.'] = tab_ger_educ.loc[:,'Cum.'].apply(pd.to_numeric)
 
-tab_ger_educ.loc["0",:] = tab_ger_educ.loc["0",:].apply(lambda x: x.replace(",",""))
-tab_ger_educ = tab_ger_educ.astype(float)
-tab_ger_educ.loc['Primary School',:] = tab_ger_educ.loc['Primary School',:]+tab_ger_educ.loc['0',:]
-tab_ger_educ.iloc[3,:] = tab_ger_educ.iloc[3,:]+tab_ger_educ.iloc[1,:]
-tab_ger_educ = tab_ger_educ.iloc[2:,:]
+# educ2 == 0 is missing education (01_clean.do:79-80 sets it for education == .z/.n).
+# Spain has no such category: its missings sit outside the base. So the row is
+# dropped and the column percentages recomputed over the four recorded levels,
+# rather than folded into Primary School. Folding mattered because the unknown
+# rate tracks the bin (14.80 / 6.38 / 3.67 percent of groups 0 / 1 / 2), so it
+# showed up as a fall in low education that is really better record completeness.
+tab_ger_educ = tab_ger_educ.apply(
+    lambda c: c.astype(str).str.replace(",", "").astype(float))
+tab_ger_educ = tab_ger_educ.iloc[2:, :]          # drop educ2 == 0
+_educ_cnt = tab_ger_educ.iloc[0:-1:2]            # one count row per level
+tab_ger_educ.iloc[1:-1:2] = (100.0 * _educ_cnt / _educ_cnt.sum()).values
+tab_ger_educ.iloc[-1, :] = _educ_cnt.sum()       # Total row on the new base
 
 tab_spa_educ = pd.read_csv("./data/intermediate/spain/descriptive_stats/descriptive_stats_spa_other_sample1.csv",index_col=0)
 for i in range(tab_spa_educ.shape[1]):
