@@ -167,6 +167,7 @@ Every table and figure in the paper is listed below. Each table in `main_tables.
 | Tables A.16–A.17 | `sample_selection_{spain,germany}.py` → `sample_selection_tables.py` | `appendix_tables.tex` |
 | Table A.18 | `results_tables.py` | `appendix_tables.tex` |
 | Table A.19 | `descriptive_stats_tables.py` | `appendix_tables.tex` |
+| Methodological Appendix, Simulations (`fig:simulations`) | `simulation_figures.py` | `output/figures/simulation2.eps` and `.png` |
 
 ## Data Availability and Provenance Statements
 
