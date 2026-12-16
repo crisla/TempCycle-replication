@@ -775,45 +775,36 @@ print(sep)
 
 
 # ---- Figures ----
-# Layout adapts to the number of windows (3 for Germany -> 1x3, no empty panel;
-# 4 -> 2x2), so there are never blank subplots.
-_n = len(YEARS)
-_ncols = _n if _n <= 3 else 2
-_nrows = int(np.ceil(_n / _ncols))
-fig, axes = plt.subplots(_nrows, _ncols, figsize=(5.5 * _ncols, 4 * _nrows), sharey=True)
-axes = np.atleast_1d(axes).flatten()
-for i, (Ti, year) in enumerate(zip(HORIZONS, YEARS)):
-    ax = axes[i]
-    comp_pop, comp_bin1, comp_bin2, pop_bin1, pop_bin2 = _collapsed_compositions(Ti, P_START_U_VEC[i])
+# One panel: the population once, then the estimation sample (2+ completed
+# spells) of each window, shortest horizon first.
+_order = sorted(range(len(YEARS)), key=lambda i: HORIZONS[i])
+_comps = [_collapsed_compositions(HORIZONS[i], P_START_U_VEC[i])[2] for i in _order]
+_labels = (['Population']
+           + [f'T = {HORIZONS[i]//12} years\n({YEARS[i]}\u2013{END_YEAR})' for i in _order])
+_columns = [_collapsed_compositions(HORIZONS[_order[0]], P_START_U_VEC[_order[0]])[0]] + _comps
 
-    bottom = np.zeros(3)
-    for t in range(4):
-        heights = np.array([comp_pop[t], comp_bin1[t], comp_bin2[t]])
-        ax.bar(col_labels, heights, bottom=bottom,
-               label=f'{TYPE_LABELS[t]}: {TYPE_NAMES[t]}',
-               color=colors_4[t], alpha=0.85, edgecolor='white', linewidth=0.5)
-        # Label inside bar if large enough
-        for xi, (h, b) in enumerate(zip(heights, bottom)):
-            if h > 0.04:
-                ax.text(xi, b + h/2, f'{h:.2f}', ha='center', va='center',
-                        fontsize=7, color='white', fontweight='bold')
-        bottom += heights
-    ax.set_ylim(0, 1.05)
-    ax.set_ylabel('Type share')
-    ax.set_title(f'{Ti//12}-year horizon ({year}–{END_YEAR})', fontsize=10)
+fig, ax = plt.subplots(figsize=(9.5, 5))
+bottom = np.zeros(len(_columns))
+for t in range(4):
+    heights = np.array([col[t] for col in _columns])
+    ax.bar(_labels, heights, bottom=bottom,
+           label=f'{TYPE_LABELS[t]}: {TYPE_NAMES[t]}',
+           color=colors_4[t], alpha=0.85, edgecolor='white', linewidth=0.5)
+    # Label inside bar if large enough
+    for xi, (h, b) in enumerate(zip(heights, bottom)):
+        if h > 0.04:
+            ax.text(xi, b + h/2, f'{h:.2f}', ha='center', va='center',
+                    fontsize=9, color='white', fontweight='bold')
+    bottom += heights
+ax.axvline(0.5, color='0.6', linewidth=0.8, linestyle='--')  # population vs samples
+ax.set_ylim(0, 1.02)
+ax.set_ylabel('Type share', fontsize=11)
+ax.tick_params(axis='x', labelsize=10)
 
-# Hide any leftover (unused) panels
-for _j in range(_n, len(axes)):
-    axes[_j].set_visible(False)
-
-fig.suptitle(
-    'Type composition: population vs one-cycle sample vs two-cycle (estimation) sample',
-    fontsize=11)
-fig.tight_layout()
-# One shared legend under the panels instead of one per panel.
-handles, labels = axes[0].get_legend_handles_labels()
+handles, labels = ax.get_legend_handles_labels()
 fig.legend(handles, labels, loc='lower center', ncol=4, fontsize=10,
-           frameon=False, bbox_to_anchor=(0.5, -0.06))
+           frameon=False, bbox_to_anchor=(0.5, -0.08))
+fig.tight_layout()
 # >>>>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>>>
 # Old location. To restore, un-comment this line and delete the ADDED block below.
 # fig.savefig('./output/sample_selection/type_composition_paper_discrete_germany.png', bbox_inches='tight', dpi=150)

@@ -85,18 +85,22 @@ def figure_discrete(windows, end_year):
 
 
 def figure_simple(windows, end_year):
-    fig, axes = plt.subplots(1, 4, figsize=(13, 4), sharey=True)
-    for ax, win in zip(axes.flat, windows):
-        stacked_bars(ax, ["Population", "Sample"],
-                     [composition(win, "population"),
-                      composition(win, "two_spell")], fontsize=9)
-        ax.set_ylim(0, 1.02)
-        ax.set_xlabel("Sample")
-        ax.set_title(f"{win['horizon']}-year horizon ({win['year']}–{end_year})", fontsize=11)
-    axes[0].set_ylabel("Type share", fontsize=11)
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=10,
-               frameon=False, bbox_to_anchor=(0.5, -0.06))
+    """One panel: the population once, then the estimation sample of each window."""
+    labels = ["Population"] + [f"T = {w['horizon']} years\n({w['year']}\u2013{end_year})"
+                               for w in windows]
+    columns = ([composition(windows[0], "population")]
+               + [composition(w, "two_spell") for w in windows])
+
+    fig, ax = plt.subplots(figsize=(9.5, 5))
+    stacked_bars(ax, labels, columns, fontsize=9)
+    ax.axvline(0.5, color="0.6", linewidth=0.8, linestyle="--")  # population vs samples
+    ax.set_ylim(0, 1.02)
+    ax.set_ylabel("Type share", fontsize=11)
+    ax.tick_params(axis="x", labelsize=10)
+
+    handles, legend_labels = ax.get_legend_handles_labels()
+    fig.legend(handles, legend_labels, loc="lower center", ncol=4, fontsize=10,
+               frameon=False, bbox_to_anchor=(0.5, -0.08))
     fig.tight_layout()
     # >>>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-REORG COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>>
     # Old location. To restore, un-comment this line and delete the ADDED block below.
