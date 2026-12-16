@@ -173,6 +173,7 @@ Each table is a complete `threeparttable` float with its caption, label and note
 | Table A.18 | `results_tables.py` | `appendix_tables.tex` |
 | Table A.19 | `descriptive_stats_tables.py` | `appendix_tables.tex` |
 | Table A.21 | `results_tables.py` | `appendix_tables.tex` |
+| Methodological Appendix, Simulations (`fig:simulations`) | `simulation_figures.py` | `output/figures/simulation2.eps` and `.png` |
 
 ## Data Availability and Provenance Statements
 

@@ -9,12 +9,25 @@ these figures plot is, however, already stored in
 implied population / one-spell / two-spell type compositions by window), so
 the figures are redrawn from that file with no data access.
 
-Writes (output/sample_selection/)
-    type_composition_paper_discrete.png   population vs 1 spell vs 2+ spells, 4 windows
-    type_composition_paper_simple.png     population vs estimation sample, 4 windows
+Writes, to output/figures/
+    figure_06.png   PAPER Figure 6 -- Spain type composition: one panel with
+                    the population, then the estimation sample of each of the
+                    4 windows. Produced by figure_simple(); before the figure
+                    reorganisation this was written to
+                    output/sample_selection/type_composition_paper_simple.png.
+
+Writes, to output/sample_selection/ (diagnostics, not paper figures)
+    type_composition_paper_discrete.png   population vs 1 spell vs 2+ spells,
+                                          4 windows, from figure_discrete()
     type_grid_2x2.png                     the 2x2 type diagram (lambda x delta)
 
-Mirrors the figure cells of `notebooks/Sample Selection Discrete.ipynb`.
+This script is the sole owner of every Spain sample-selection figure: the
+duplicate savefig in sample_selection_spain.py is commented out, so the
+figures do not depend on whether the runner has the MCVL.
+
+Originally the figure cells of `notebooks/Sample Selection Discrete.ipynb`,
+which the package no longer ships; it was removed in 2685aef, so recover it
+with `git show 2685aef^:"notebooks/Sample Selection Discrete.ipynb"`.
 No random draws, so no seed. Run from the repository root.
 """
 

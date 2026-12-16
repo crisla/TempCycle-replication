@@ -795,7 +795,16 @@ fig.suptitle(
 fig.tight_layout()
 # run_all.py creates this scratch folder, but the script must also work on its own.
 os.makedirs('./output/sample_selection', exist_ok=True)
-fig.savefig('./output/sample_selection/type_composition_paper_discrete.png', bbox_inches='tight', dpi=150)
+# >>>>>>>>>>>>>>>>>>>>>>>> [FIGURE-OWNERSHIP COMMENTED OUT] >>>>>>>>>>>>>>>>>>>>>>>>
+# This wrote the same file as figure_discrete() in sample_selection_figures.py,
+# but at dpi=150 against that script's dpi=300. Under run_all.py this script runs
+# first, so the 150 version was silently overwritten by the 300 one -- and which
+# code produced the figure depended on whether the runner had the MCVL. The
+# figures script now owns every Spain sample-selection figure and redraws this
+# one from selection_spain.json, so nothing is lost. To restore, un-comment the
+# line below.
+# fig.savefig('./output/sample_selection/type_composition_paper_discrete.png', bbox_inches='tight', dpi=150)
+# <<<<<<<<<<<<<<<<<<<<< [FIGURE-OWNERSHIP COMMENTED OUT END] <<<<<<<<<<<<<<<<<<<<<<
 plt.show()
 
 

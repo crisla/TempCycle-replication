@@ -112,7 +112,15 @@ STEPS = [
      # [FIGURE-REORG] was "output/figures/atypical_incidence_by_year.png"
      "output/figures/figure_01.png",
      False),
-     
+    # >>>>>>>>>>>>>>>>>>>>>>>> [SIMULATION-FIGURE ADDED] >>>>>>>>>>>>>>>>>>>>>>>>
+    # Methodological Appendix simulation figure. Pure simulation: it needs no
+    # data at all, so it runs even on a checkout with no microdata and no
+    # aggregate series.
+    ("code/python/simulation_figures.py",
+     "Method simulation figure -> output/figures/simulation2.{eps,png}",
+     "output/figures/simulation2.eps",
+     False),
+    # <<<<<<<<<<<<<<<<<<<<<< [SIMULATION-FIGURE ADDED END] <<<<<<<<<<<<<<<<<<<<<<
 ]
 
 
