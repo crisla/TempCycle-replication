@@ -113,6 +113,14 @@ def format_res_table(tables, include_sd=False):
     # sig_y is variance in levels; convert to SD (only when included)
     if include_sd:
         table_res['Std. duration (days)'] = table_res['Std. duration (days)'].apply(lambda x: np.sqrt(float(x)))
+
+    # The duration-dependence share is reported as a magnitude: lsig_e2 is a
+    # deviation from the constant-hazard benchmark (lsig_w2 - pi^2/6) and so can
+    # be negative, and the constant share is built as a residual against its
+    # absolute value (lpsig_c = 1 - lpsig_x - abs(lpsig_e) - lpsig_b). Taking the
+    # absolute value here keeps the four shares summing to 1.
+    table_res['% duration dependence'] = table_res['% duration dependence'].apply(
+        lambda x: abs(float(x)))
     
     table_res = table_res.T
 
@@ -822,7 +830,7 @@ def fix_latex(s):
     Post-process a to_latex() string to match paper formatting:
       1. Escape % in row labels so they are not treated as LaTeX comments.
       2. Insert \\midrule between the sigma^2_b row and the share rows.
-      3. Insert \\hline \\hline before the N row.
+      3. Insert \\midrule before the N row.
     """
     # 1. Escape % in known percentage-share row labels
     for row in ['constant', 'spell number', 'duration dependence',
@@ -838,12 +846,12 @@ def fix_latex(s):
             out.append('\\midrule')
     s = '\n'.join(out)
 
-    # 3. Insert \hline \hline before the N row
+    # 3. Insert \midrule before the N row
     lines = s.split('\n')
     out = []
     for line in lines:
         if re.match(r'^N\s*&', line.strip()):
-            out.append('\\hline \\hline')
+            out.append('\\midrule')
         out.append(line)
     s = '\n'.join(out)
 
@@ -875,12 +883,14 @@ def apply_header(s, country_groups=None, col_labels=None):
             skip_next = True
             # Row 1 (optional): \multicolumn country grouping
             if country_groups is not None:
-                n_countries = len(country_groups)
-                mc_parts = []
-                for j, (country, n) in enumerate(country_groups):
-                    fmt = 'c|' if j < n_countries - 1 else 'c'
-                    mc_parts.append(f'\\multicolumn{{{n}}}{{{fmt}}}{{{country}}}')
-                out.append(' & ' + ' & '.join(mc_parts) + ' \\\\[5pt]')
+                mc_parts, rules = [], []
+                col = 2   # column 1 holds the row labels
+                for country, n in country_groups:
+                    mc_parts.append(f'\\multicolumn{{{n}}}{{c}}{{{country}}}')
+                    rules.append(f'\\cmidrule(lr){{{col}-{col + n - 1}}}')
+                    col += n
+                out.append(' & ' + ' & '.join(mc_parts) + ' \\\\')
+                out.append(' '.join(rules))
             # Row 2: per-column labels
             if col_labels is not None:
                 out.append('Variable & ' + ' & '.join(col_labels) + ' \\\\')
@@ -905,7 +915,7 @@ sections.append("% tab:results_main -- Baseline decomposition\n" +
     tex([relabel(ger_res, 'Germany'), relabel(spa_res_11, 'Spain')], include_sd=True))
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 # PAPER: Table 3 -- Baseline Results: variance decomposition of unstable spells
-_reorg_save("3", "Baseline Results: variance decomposition of unstable spells", sections[-1])
+_reorg_save("4", "Baseline Results: Variance Decomposition of Unstable Spells", sections[-1])
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 2. Temporary contracts / mostly-temp (tab:results_mixed) ─────────────────
@@ -919,7 +929,7 @@ t = apply_header(t,
 sections.append("% tab:results_mixed -- Mostly-temporary contracts\n" + t)
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 # PAPER: Table 4 -- Temporary contracts: variance decomposition of unstable spells
-_reorg_save("4", "Temporary contracts: variance decomposition of unstable spells", sections[-1])
+_reorg_save("5", "Temporary contracts: variance decomposition of unstable spells", sections[-1])
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 3. By sex (decomp_sex) ────────────────────────────────────────────────────
@@ -930,7 +940,9 @@ t = apply_header(t,
 sections.append("% decomp_sex -- Decomposition by sex\n" + t)
 # >>>>>>>>>>>>>>>>>>>>>>>>>>>>>> [TABLE-REORG ADDED] >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 # PAPER: Table 5 -- Decomposition by sex
-_reorg_save("5", "Decomposition by sex", sections[-1])
+# Decomposition by sex moved out of the main text into the appendix. A.21 is a
+# placeholder: the appendix has not been renumbered to the new paper order yet.
+_reorg_save("A.21", "Decomposition by sex", sections[-1])
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 # ── 4. Business cycle controls (tab:results_spain_BC) ────────────────────────

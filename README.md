@@ -140,13 +140,17 @@ files; `version 17` in `code/spain/master.do` is set to match Germany.
 
 Every table and figure in the paper is listed below. Each table in `main_tables.tex` and `appendix_tables.tex` starts with a `% Table N: <caption>` comment.
 
+Each table is a complete `threeparttable` float with its caption, label and notes, so it can be pasted into the manuscript as it is. Captions, labels and notes are listed at the top of `code/python/assemble_tables.py`. The preamble needs `booktabs`, `threeparttable`, `multirow` and `graphicx`, plus a centred fixed-width column for Tables A.16-A.17:
+
+```latex
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+```
+
 | Paper | Program | Output file |
 |---|---|---|
 | Figure 1 | `plot_atypical.py` | `output/figures/figure_01.png` |
 | Figure 2 | — (illustrative figure) | not produced by code |
-| Table 1 | `descriptive_stats_tables.py` | `main_tables.tex` |
-| Table 2 | `descriptive_stats_tables.py` | `main_tables.tex` |
-| Table 3 | `results_tables.py` | `main_tables.tex` |
+| Tables 1–3 | `descriptive_stats_tables.py` | `main_tables.tex` |
 | Table 4 | `results_tables.py` | `main_tables.tex` |
 | Table 5 | `results_tables.py` | `main_tables.tex` |
 | Table 6 | `results_tables.py` | `main_tables.tex` |
@@ -157,6 +161,7 @@ Every table and figure in the paper is listed below. Each table in `main_tables.
 | Table 8 | `sample_selection_spain.py` → `sample_selection_tables.py` | `main_tables.tex` |
 | Figure 6 | `sample_selection_spain.py` → `sample_selection_figures.py` | `output/figures/figure_06.png` |
 | Table 9 | `sample_selection_germany.py` → `sample_selection_tables.py` | `main_tables.tex` |
+| Table 10 | `sample_selection_{spain,germany}.py` → `sample_selection_tables.py` | `main_tables.tex` |
 | Figure 7 | `sample_selection_germany.py` | `output/figures/figure_07.png` |
 | Table A.1 | — (table of formuli) | not produced by code |
 | Table A.2 | `descriptive_stats_tables.py` | `appendix_tables.tex` |
@@ -167,6 +172,7 @@ Every table and figure in the paper is listed below. Each table in `main_tables.
 | Tables A.16–A.17 | `sample_selection_{spain,germany}.py` → `sample_selection_tables.py` | `appendix_tables.tex` |
 | Table A.18 | `results_tables.py` | `appendix_tables.tex` |
 | Table A.19 | `descriptive_stats_tables.py` | `appendix_tables.tex` |
+| Table A.21 | `results_tables.py` | `appendix_tables.tex` |
 
 ## Data Availability and Provenance Statements
 

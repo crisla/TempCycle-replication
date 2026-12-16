@@ -536,10 +536,9 @@ def _stat_rows(rows):
         out.append(r"    & "    + " & ".join(f"({v:.2f})" for v in sds)  + r" \\")
     return out
 
-_lines = [r"\begin{table}[h!]",
-          r"    \centering",
-          r"    \caption{Descriptive Statistics by Number of Completed Unstable Spells}",
-          r"\begin{tabular}{lcccccc}",
+# The caption, label and float are added by assemble_tables.py, which wraps
+# every fragment in the same threeparttable float.
+_lines = [r"\begin{tabular}{lcccccc}",
           r"\toprule",
           r" & \multicolumn{3}{c}{Germany} & \multicolumn{3}{c}{Spain} \\",
           r"\cmidrule(lr){2-4} \cmidrule(lr){5-7}",
@@ -555,12 +554,10 @@ for _label in _EDUC_LABELS:
     _lines.append(r"    & " + " & ".join(["(0.00)"] * len(_ORDER)) + r" \\")
 _lines.append(r"\midrule")
 _lines += _stat_rows(_SPELLS)
-_lines += [r"\hline \hline",
+_lines += [r"\midrule",
            r"$N$ & " + " & ".join(f"{n_whole[(c, i)]:,}" for c, i in _ORDER) + r" \\",
            r"\bottomrule",
-           r"\end{tabular}",
-           r" \label{tab:descriptive_stats_bins}",
-           r"\end{table}"]
+           r"\end{tabular}"]
 tex_whole_out = "\n".join(_lines)
 print(tex_whole_out)
 
@@ -937,8 +934,9 @@ def _fmt_dur_row(label, g, s):
     elif label == "Log (variance)":
         return f"{label} & {g:.3f} & {s:.3f} \\\\"
 
+# "Log (variance)" moved to the dispersion table below, as in the paper.
 stat_order_dur = [
-    "Mean (days)", "Variance", "Log (variance)",
+    "Mean (days)", "Variance",
     "Min", "p10", "p25", "p50", "p75", "p90", "Max", "N",
 ]
 
@@ -956,6 +954,33 @@ lines_dur += [r"\bottomrule", r"\end{tabular}"]
 
 tex_dur_out = "\n".join(lines_dur)
 print(tex_dur_out)
+
+
+## ── Table 3: Dispersion of the duration distribution (tab:desstats_dur2) ────
+# The same tabstat rows as the table above, read as relative dispersion: the
+# variance of log duration, the p90/p10 ratio, and the coefficient of
+# variation (SD / mean, with SD the square root of the Variance row).
+def _disp_cols(stat):
+    return [tab_dur.loc[stat, "Germany"], tab_dur.loc[stat, "Spain"]]
+
+_disp_cv = [v ** 0.5 / m for v, m in zip(_disp_cols("Variance"),
+                                         _disp_cols("Mean (days)"))]
+_disp_p90_10 = [a / b for a, b in zip(_disp_cols("p90"), _disp_cols("p10"))]
+
+lines_disp = [
+    r"\begin{tabular}{lcc}",
+    r"\toprule",
+    r" & Germany & Spain \\",
+    r"\midrule",
+    "Variance (log duration) & {:.3f} & {:.3f} \\\\".format(*_disp_cols("Log (variance)")),
+    "p90/10 & {:.2f} & {:.2f} \\\\".format(*_disp_p90_10),
+    "Coefficient of variation & {:.2f} & {:.2f} \\\\".format(*_disp_cv),
+    "N & {:,} & {:,} \\\\[5pt]".format(*[int(x) for x in _disp_cols("N")]),
+    r"\bottomrule",
+    r"\end{tabular}",
+]
+tex_disp_out = "\n".join(lines_disp)
+print(tex_disp_out)
 
 
 # In[25]:
@@ -1012,7 +1037,7 @@ for label, var in [
     lines_main.append(f"{label} & {_mfmt(gm)} & {_mfmt(sm)} \\\\")
     lines_main.append(f"   & {_sdfmt(gs)} & {_sdfmt(ss)} \\\\")
 
-lines_main.append(r"\hline \hline")
+lines_main.append(r"\midrule")
 
 # ---- N (total individual count) ----
 g_N = int(tab_ger_main.loc['age', 'N 2'])
@@ -1185,12 +1210,13 @@ def _reorg_save(table_no, title, tex_str):
         _f.write(tex_str.rstrip("\n") + "\n")
 
 # PAPER: Table 1 -- Descriptive Statistics: Duration unstable spells
-_reorg_save("1", "Descriptive Statistics: Duration unstable spells",
-            "% tab:desstats_dur\n" + tex_dur_out)
+_reorg_save("2", "Descriptive Statistics: Duration unstable spells", tex_dur_out)
+
+# PAPER: Table 3 -- Descriptive Statistics: Distribution Dispersion
+_reorg_save("3", "Descriptive Statistics: Distribution Dispersion", tex_disp_out)
 
 # PAPER: Table 2 -- Descriptive Statistics
-_reorg_save("2", "Descriptive Statistics",
-            "% tab:desstats_2+spell\n" + tex_main_out)
+_reorg_save("1", "Descriptive Statistics", tex_main_out)
 
 # PAPER: Table A.2 -- Industry of last employment, Germany
 _reorg_save("A.2", "Industry of last employment, Germany", tex_ger_ind)
@@ -1199,12 +1225,11 @@ _reorg_save("A.2", "Industry of last employment, Germany", tex_ger_ind)
 _reorg_save("A.3", "Industry of last employment, Spain", tex_spa_ind)
 
 # PAPER: Table A.19 -- Descriptive Stats, conditioning by number of spells
-_reorg_save("A.19", "Descriptive Stats, conditioning by number of spells",
-            "% tab:desstats_all\n" + tex_whole_out)
+_reorg_save("A.19", "Descriptive Statistics by Number of Completed Unstable Spells",
+            tex_whole_out)
 
 # PAPER: Table A.20 -- Sample bins by number of completed unstable spells
-_reorg_save("A.20", "Sample bins by number of completed unstable spells",
-            "% tab:desstats_bins\n" + tex_bins_out)
+_reorg_save("A.20", "Sample bins by number of completed unstable spells", tex_bins_out)
 
 print("[TABLE-REORG] Saved descriptive-table fragments to " + _REORG_FRAG_DIR)
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<< [TABLE-REORG ADDED END] <<<<<<<<<<<<<<<<<<<<<<<<<<<<
